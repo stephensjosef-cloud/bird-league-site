@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy Policy" meta="Last updated: November 20, 2026" footer={<>
+    <LegalPage title="Privacy Policy" meta="Last updated: November 29, 2026" footer={<>
       <p style={{ margin: '0 0 8px' }}>
         This policy is also shown in the Bird League app during signup.
       </p>
@@ -33,7 +33,9 @@ export default function PrivacyPage() {
       </p>
       <p style={s.p}>
         Age Range: Where Apple shares your age range with the App, we store it with your account
-        and use it to apply age rules.
+        and use it to apply age rules. On iPhone we also store the app transaction id Apple gives
+        Bird League for your Apple Account, so that a parent who withdraws consent through Apple
+        can lock the account. It is deleted with your account.
       </p>
       <p style={s.p}>
         Sighting Data: Species identified, GPS coordinates of sightings, date and time, and
@@ -41,14 +43,19 @@ export default function PrivacyPage() {
       </p>
       <p style={s.p}>
         Device Information: If you turn on notifications, we store a push notification token for
-        your device and its platform (iOS or Android) so that we can send them. That platform is the
-        only device detail we store. We do not store your device&apos;s name, model, or operating
-        system version. Crash and error reports, described under Sentry in section 3, include your
-        device&apos;s model and operating system version.
+        your device and its platform (iOS or Android) so that we can send them. We do not store
+        your device&apos;s name, model, or operating system version. Crash and error reports,
+        described under Sentry in section 3, include your device&apos;s model and operating system
+        version.
       </p>
       <p style={s.p}>
-        Location Data: GPS coordinates are collected when you log a sighting. Location data is
-        stored with your sighting records. If you identify a bird by sound, your coordinates are
+        Time Zone: Your phone&apos;s time zone, so your day in the game ends at your local midnight.
+      </p>
+      <p style={s.p}>
+        Location Data: GPS coordinates are collected when you log a sighting or set your Patch.
+        Location data is stored with your sighting records and your Patch. Screens that show birds
+        near you also send your position so the app can answer; we do not keep it. If you
+        identify a bird by sound, your coordinates are
         also sent to our identification server, described in section 3. We never share location
         data with advertisers.
       </p>
@@ -71,7 +78,8 @@ export default function PrivacyPage() {
       <p style={s.p}>
         What Other Players See: Every signed-in player can see the birds you log on the Everyone
         feed: the species, your photo, the points and the time. The feed never shows where you
-        were. If you turn Public profile off in Settings, other players see only your name, avatar
+        were. Players who share a league with you also see the notes you add to a sighting. If
+        you turn Public profile off in Settings, other players see only your name, avatar
         and clan. Your bio, counts, lists, badges and medals are hidden, and your posts stay out of
         the Everyone feed. Players in your leagues still see your birds. A photo accepted into a
         bird&apos;s gallery is shown on that bird&apos;s page to every signed-in player, credited
@@ -89,7 +97,8 @@ export default function PrivacyPage() {
         check that it shows that bird and meets our photo rules. Submitting is your choice each
         time. A photo accepted into a gallery shows your display name, or Bird League birder if
         your profile is private. You can remove it at any time, and it is deleted with your
-        account.
+        account. Your first gallery photo that passes the check is also emailed to us, with your
+        display name, so a person can approve it.
       </p>
       <p style={s.p}>
         Bird Bucks: A record of the Bird Bucks you earn and spend, linked to your account, used
@@ -165,6 +174,12 @@ export default function PrivacyPage() {
         request comes from your device, so Wikipedia receives your IP address, as with any website.
       </p>
       <p style={s.p}>
+        The catalog&apos;s bird photos load from iNaturalist and bird recordings stream from
+        Xeno-canto, straight from your device, so those sites receive your IP address. Maps use
+        Apple Maps on iPhone and Google Maps on Android, and looking up an address uses your
+        phone&apos;s own address service.
+      </p>
+      <p style={s.p}>
         Resend: We use Resend to send notification emails, such as when a new week starts in your
         league and your starters are not set. Resend also sends the emails that confirm your
         account and reset your password. Resend receives your email address and the text of
@@ -197,7 +212,8 @@ export default function PrivacyPage() {
         names you gave birds, every mystery post you have submitted together with its photo and the
         answers on it, your saved birds, your push notification tokens, your notification settings,
         your clan membership, your league memberships, your missions and their progress, your
-        chapter stamps and First Flight steps, your Field Quizzes, your weekly clan targets, and any
+        chapter stamps and First Flight steps, your Field Quizzes, your Field Report history, your
+        weekly clan targets, and any
         claim to a bird&apos;s first Action shot.
       </p>
       <p style={s.p}>

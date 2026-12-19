@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import LegalPage, { legalStyles as s } from '@/components/LegalPage';
-import { installLink } from '@/lib/install';
+import { installLink, LAUNCH_NOTICE, readInstallEnv } from '@/lib/install';
 
 // SOURCE OF RECORD: docs/support.html in the bird-league-app repo.
 // This page mirrors it. It is the target of the App Store support URL, which
@@ -15,7 +15,10 @@ export const metadata: Metadata = {
 };
 
 export default function SupportPage() {
-  const install = installLink({ type: 'support' });
+  const install = installLink({ type: 'support' }, 'Download on the App Store');
+  // Before launch the App Store link is a 404, so the page says when it opens
+  // instead of offering a button (SITE-LAUNCH-1).
+  const live = readInstallEnv().appStoreLive;
   return (
     <LegalPage title="Support" meta="Get in, we're going birding" footer={
       <p style={{ margin: 0 }}>
@@ -27,21 +30,25 @@ export default function SupportPage() {
       {/* The install button is site chrome, not mirrored support copy, so it
           has no counterpart in docs/support.html. Where it goes is
           lib/install.ts. */}
-      <a
-        href={install.href}
-        className="btn-cta-orange"
-        style={{
-          display: 'inline-block',
-          background: '#e8632a',
-          color: '#ffffff',
-          fontSize: 17,
-          fontWeight: 700,
-          padding: '14px 30px',
-          borderRadius: 999,
-        }}
-      >
-        {install.label}
-      </a>
+      {live ? (
+        <a
+          href={install.href}
+          className="btn-cta-orange"
+          style={{
+            display: 'inline-block',
+            background: '#bd4a17',
+            color: '#ffffff',
+            fontSize: 17,
+            fontWeight: 700,
+            padding: '14px 30px',
+            borderRadius: 999,
+          }}
+        >
+          {install.label}
+        </a>
+      ) : (
+        <p style={{ margin: 0, fontSize: 17, fontWeight: 700, color: '#2c4a7c' }}>{LAUNCH_NOTICE}</p>
+      )}
 
       <h2 style={s.h2}>What Bird League is</h2>
       <p style={s.p}>

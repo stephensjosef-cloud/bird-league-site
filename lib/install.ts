@@ -14,6 +14,19 @@
 // for an invite, with the league or duel code already in the body so the
 // person can be added by hand.
 //
+//   NEXT_PUBLIC_APP_STORE_PT    Optional. The App Store provider token (pt=)
+//                               from App Store Connect's campaign links. When
+//                               it is set and a home page visit came from a
+//                               ?ref= link, the App Store button carries that
+//                               ref as the campaign (ct=), so App Analytics
+//                               counts downloads by channel (SITE-LAUNCH-1).
+//
+// Before launch, the home and Support pages show LAUNCH_NOTICE in place of an
+// install button (SITE-LAUNCH-1, ruled 2026-12-18): the App Store page answers
+// 404 until Josef presses Release on Jan 1. Invite pages keep the invite email
+// until the switch flips, because a person holding a three-day code cannot
+// wait for launch.
+//
 // Both are NEXT_PUBLIC_ because the landing page is a client component and
 // needs the same answer the server pages get. Next inlines them at build time,
 // so changing either needs a redeploy. Each is read by its literal name below,
@@ -21,6 +34,24 @@
 
 export const APP_STORE_URL = 'https://apps.apple.com/app/id6778868680';
 export const INVITE_EMAIL = 'birdleaguehq@gmail.com';
+
+/** What the home and Support pages show before launch, where the button will be. */
+export const LAUNCH_NOTICE = 'Opens on the App Store Friday, January 1';
+
+/** An App Store campaign name: what App Store Connect accepts, 30 characters at most. */
+const CAMPAIGN_RE = /^[a-z0-9][a-z0-9-]{0,29}$/;
+
+/**
+ * The App Store link, as a campaign link when a provider token is set and the
+ * visit came from a ?ref= link (birdleague.app/?ref=press). Anything else
+ * gets the plain link, so a bad ref can never break the button.
+ */
+export function appStoreUrl(ref?: string | null): string {
+  const pt = (process.env.NEXT_PUBLIC_APP_STORE_PT ?? '').trim();
+  const ct = (ref ?? '').trim().toLowerCase();
+  if (!/^[0-9]{3,20}$/.test(pt) || !CAMPAIGN_RE.test(ct)) return APP_STORE_URL;
+  return `https://apps.apple.com/app/apple-store/id6778868680?pt=${pt}&ct=${ct}&mt=8`;
+}
 
 export type InstallKind = 'app_store' | 'testflight' | 'invite';
 

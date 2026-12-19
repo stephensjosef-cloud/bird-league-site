@@ -6,6 +6,10 @@ const description = "Fantasy leagues for birders. Every bird you log scores poin
 // The link preview picture is app/opengraph-image.tsx; Next adds it to both
 // openGraph and twitter below. metadataBase makes its URL absolute in
 // production. A Vercel preview deployment uses its own URL instead.
+// Safari's App Store banner on iPhone, only once the app is on sale
+// (NEXT_PUBLIC_APP_STORE_LIVE, lib/install.ts; SITE-LAUNCH-1).
+const appStoreLive = process.env.NEXT_PUBLIC_APP_STORE_LIVE === '1';
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://birdleague.app"),
   title: "Bird League",
@@ -21,6 +25,7 @@ export const metadata: Metadata = {
     title: "Bird League",
     description: "Fantasy birding. Real birds.",
   },
+  ...(appStoreLive ? { itunes: { appId: "6778868680" } } : {}),
 };
 
 export default function RootLayout({

@@ -6,6 +6,7 @@ import LocalKickoff from '@/components/LocalKickoff';
 import { installLink, type InstallLink } from '@/lib/install';
 import { recruiterFrom, withRecruiter } from '@/lib/recruiter';
 import { loadLeagueInvite as load } from '@/lib/codes';
+import AndroidLine from '@/components/AndroidLine';
 
 // The league invite landing page, birdleague.app/join/<CODE>.
 //
@@ -190,6 +191,7 @@ function Closed({
       <a style={cta} href={install.href}>
         {install.label}
       </a>
+      <AndroidLine />
     </Shell>
   );
 }
@@ -256,6 +258,7 @@ export default async function LeagueInvitePage({
         <a style={cta} href={install.href}>
           {install.label}
         </a>
+        <AndroidLine />
       </Shell>
     );
   }
@@ -302,6 +305,7 @@ export default async function LeagueInvitePage({
       <a style={ctaSecondary} href={install.href}>
         {install.label}
       </a>
+      <AndroidLine />
     </Shell>
   );
 }

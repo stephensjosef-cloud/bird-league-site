@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { installLink } from '@/lib/install';
 import { card, cta, ctaSecondary, eyebrow, footer, heading, wrap } from '@/lib/open-in-app';
+import AndroidLine from '@/components/AndroidLine';
 
 // The Pecking Order email's "Read the whole issue" button,
 // birdleague.app/pecking-order (LOOK-EMAIL-FIX 7 and 8). On an iPhone with
@@ -28,6 +29,7 @@ export default function PeckingOrderLinkPage() {
         <a style={ctaSecondary} href={install.href}>
           {install.label}
         </a>
+        <AndroidLine />
       </div>
       <p style={footer}>
         <Link href="/">Bird League</Link>

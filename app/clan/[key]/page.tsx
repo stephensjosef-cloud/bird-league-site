@@ -4,6 +4,7 @@ import type { CSSProperties } from 'react';
 import { clanFor } from '@/lib/clans';
 import { installLink } from '@/lib/install';
 import { recruiterFrom, withRecruiter } from '@/lib/recruiter';
+import AndroidLine from '@/components/AndroidLine';
 
 // The clan invite landing page, birdleague.app/clan/<clan_key>?by=<user id>.
 //
@@ -149,6 +150,7 @@ export default async function ClanInvitePage({
           <a style={cta} href={install.href}>
             {install.label}
           </a>
+          <AndroidLine />
         </div>
         <p style={footer}>
           <Link href="/">Bird League</Link>
@@ -171,6 +173,7 @@ export default async function ClanInvitePage({
         <a style={ctaSecondary} href={install.href}>
           {install.label}
         </a>
+        <AndroidLine />
       </div>
       <p style={footer}>
         <Link href="/">Bird League</Link>

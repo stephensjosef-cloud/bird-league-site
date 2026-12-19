@@ -5,6 +5,7 @@ import { normalizeDuelCode as normalizeCode } from '@/lib/codes';
 import { installLink, type InstallLink } from '@/lib/install';
 import { recruiterFrom, withRecruiter } from '@/lib/recruiter';
 import { fetchDuelPreview, type DuelPreview } from '@/lib/supabase';
+import AndroidLine from '@/components/AndroidLine';
 
 // The duel invite landing page.
 //
@@ -218,6 +219,7 @@ function Closed({
       <a style={cta} href={install.href}>
         {install.label}
       </a>
+      <AndroidLine />
     </Shell>
   );
 }
@@ -235,14 +237,14 @@ export default async function DuelInvitePage({
   const openCode = normalizeCode(code);
   const install = installLink(
     { type: 'duel', code: openCode, challengerName: preview?.challenger_name ?? null },
-    'Get Bird League to accept',
+    'Get it on the App Store to accept',
   );
   // A closed or unknown challenge has nothing to accept, so its button says
   // plain "Get Bird League" once the App Store is live. An unknown code is not
   // carried into the invite email.
   const plainInstall = installLink(
     { type: 'duel', code: preview?.status === 'not_found' ? null : openCode },
-    'Get Bird League',
+    'Get it on the App Store',
   );
 
   // The lookup itself failed, which is different from a code nobody knows.
@@ -329,6 +331,7 @@ export default async function DuelInvitePage({
       <a style={cta} href={install.href}>
         {install.label}
       </a>
+      <AndroidLine />
       {openCode && (
         <a style={ctaSecondary} href={withRecruiter(`birdleague://d/${openCode}`, by)}>
           Open in Bird League

@@ -33,10 +33,18 @@
 // which is what lets Next inline it.
 
 export const APP_STORE_URL = 'https://apps.apple.com/app/id6778868680';
+export const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.josef.birdleague';
+
+// Android (SITE-ANDROID-1, Josef 2026-12-19: every launch line names iPhone and
+// Android). NEXT_PUBLIC_PLAY_LIVE is "1" once Bird League is in production on
+// Google Play; until then the site says Android is coming soon and never links
+// the Play page, which answers "not found" before release.
+export const PLAY_LABEL = 'Get it on Google Play';
+export const ANDROID_SOON = 'Android: coming soon to Google Play';
 export const INVITE_EMAIL = 'birdleaguehq@gmail.com';
 
 /** What the home and Support pages show before launch, where the button will be. */
-export const LAUNCH_NOTICE = 'Opens on the App Store Friday, January 1';
+export const LAUNCH_NOTICE = 'iPhone: opens on the App Store Friday, January 1';
 
 /** An App Store campaign name: what App Store Connect accepts, 30 characters at most. */
 const CAMPAIGN_RE = /^[a-z0-9][a-z0-9-]{0,29}$/;
@@ -72,13 +80,15 @@ export type InstallContext =
   | { type: 'clan'; clanName: string | null };
 
 /** The settings, read once. Exported so a test can pass its own. */
-export type InstallEnv = { appStoreLive: boolean; testflightUrl: string | null };
+export type InstallEnv = { appStoreLive: boolean; playLive: boolean; testflightUrl: string | null };
 
 export function readInstallEnv(): InstallEnv {
   const live = process.env.NEXT_PUBLIC_APP_STORE_LIVE;
   const tf = process.env.NEXT_PUBLIC_TESTFLIGHT_URL;
+  const play = process.env.NEXT_PUBLIC_PLAY_LIVE;
   return {
     appStoreLive: live === '1',
+    playLive: play === '1',
     testflightUrl: tf && /^https:\/\//.test(tf.trim()) ? tf.trim() : null,
   };
 }
@@ -130,7 +140,7 @@ function inviteBody(ctx: InstallContext): string {
  */
 export function installLink(
   ctx: InstallContext,
-  appStoreLabel = 'Get Bird League',
+  appStoreLabel = 'Get it on the App Store',
   env: InstallEnv = readInstallEnv(),
 ): InstallLink {
   if (env.appStoreLive) {

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { installLink } from '@/lib/install';
 import { card, cta, ctaSecondary, eyebrow, footer, heading, leagueIdFrom, sub, wrap } from '@/lib/open-in-app';
+import AndroidLine from '@/components/AndroidLine';
 
 // The lineup email's button, birdleague.app/league/<league id> (LOOK-EMAIL-FIX
 // 7). On an iPhone with Bird League installed iOS matches /league/* against
@@ -43,6 +44,7 @@ export default async function LeagueLinkPage({ params }: { params: Promise<{ id:
         <a style={leagueId ? ctaSecondary : cta} href={install.href}>
           {install.label}
         </a>
+        <AndroidLine />
       </div>
       <p style={footer}>
         <Link href="/">Bird League</Link>

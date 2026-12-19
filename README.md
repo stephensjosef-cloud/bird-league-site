@@ -48,6 +48,7 @@ repo, and `.env*` is gitignored.
 | `APPLE_TEAM_ID` | the association file | Ten characters, from developer.apple.com -> Membership details. |
 | `NEXT_PUBLIC_APP_STORE_LIVE` | every install button | `1` once Bird League is on the App Store. Anything else, or unset, means not yet. |
 | `NEXT_PUBLIC_TESTFLIGHT_URL` | every install button | A public TestFlight link (`https://testflight.apple.com/join/...`). Optional. |
+| `NEXT_PUBLIC_PLAY_LIVE` | the Android buttons and lines | `1` once Bird League is in production on Google Play. Until then home and `/support` say "Android: coming soon to Google Play", and after the App Store switch the invite pages add "On Android? Bird League is coming soon to Google Play." Then a "Get it on Google Play" button or link (SITE-ANDROID-1). Needs a redeploy. |
 | `NEXT_PUBLIC_APP_STORE_PT` | the home page's App Store button | Optional. The provider token (`pt=`) from an App Store Connect campaign link. With it, a visit from `birdleague.app/?ref=<channel>` gets a campaign link, so App Analytics counts downloads by channel. |
 
 ### Where the install buttons go
@@ -57,7 +58,7 @@ Every "Get Bird League" and install button on the site (home, `/support`,
 `lib/install.ts`:
 
 1. `NEXT_PUBLIC_APP_STORE_LIVE` is `1`: the App Store page, with the page's own
-   label ("Get Bird League", or "Get Bird League to accept" on a duel).
+   label ("Get it on the App Store", or "Get it on the App Store to accept" on a duel).
 2. Otherwise, `NEXT_PUBLIC_TESTFLIGHT_URL` is set: that link, labelled "Join
    the beta on TestFlight".
 3. Otherwise: an email to birdleaguehq@gmail.com, subject "Bird League beta",
@@ -71,6 +72,15 @@ Once it is `1` they show "Download on the App Store", the desktop nav and the
 mobile menu get the same button, and `app/layout.tsx` adds Safari's App Store
 banner (`apple-itunes-app`). The invite pages keep rule 3 until then, because a
 person holding a three-day duel code cannot wait for launch.
+
+**Every launch line names iPhone and Android** (Josef, 2026-12-19). A line that sends
+people to a store says where Android users go too (`components/AndroidLine.tsx`
+on the invite pages).
+
+**Google Play day.** Set `NEXT_PUBLIC_PLAY_LIVE` to `1` for Production in Vercel
+and redeploy only after
+https://play.google.com/store/apps/details?id=com.josef.birdleague loads the
+Bird League page in a private window.
 
 **Launch day.** Set `NEXT_PUBLIC_APP_STORE_LIVE` to `1` for Production in
 Vercel and redeploy only after https://apps.apple.com/app/id6778868680 loads

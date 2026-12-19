@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState, type CSSProperties } from 'react';
-import { appStoreUrl, installLink, LAUNCH_NOTICE, readInstallEnv } from '@/lib/install';
+import { ANDROID_SOON, appStoreUrl, installLink, LAUNCH_NOTICE, PLAY_LABEL, PLAY_URL, readInstallEnv } from '@/lib/install';
 
 // The home page and the App Store marketing URL (SITE-LAUNCH-1).
 //
@@ -12,6 +12,9 @@ import { appStoreUrl, installLink, LAUNCH_NOTICE, readInstallEnv } from '@/lib/i
 //            page answers 404 until Josef presses Release on Jan 1.
 //   "1":     the hero and the menu show the App Store button.
 // Flipping it needs a redeploy (Next inlines NEXT_PUBLIC_ values at build).
+// Android has its own switch, NEXT_PUBLIC_PLAY_LIVE (SITE-ANDROID-1): until it
+// is "1" the hero and menu say ANDROID_SOON; then a Google Play button. Every
+// launch line names iPhone and Android (Josef, 2026-12-19).
 //
 // Colours are the app's own (constants/theme.ts in bird-league-app): navy
 // #2c4a7c, deep navy #1f3557, coral #e8632a for marks, coralButton #bd4a17
@@ -156,9 +159,10 @@ const cardTitle: CSSProperties = { margin: 0, fontSize: 19, fontWeight: 700, col
 const cardBody: CSSProperties = { margin: 0, fontSize: 15, lineHeight: 1.6, color: MUTED, textWrap: 'pretty' };
 const buttonBase: CSSProperties = {
   display: 'inline-block',
-  fontSize: 17,
+  fontSize: 'clamp(15px,4.4vw,17px)',
   fontWeight: 700,
-  padding: '16px 34px',
+  whiteSpace: 'nowrap',
+  padding: '16px 26px',
   borderRadius: 999,
   textAlign: 'center',
 };
@@ -238,7 +242,7 @@ export default function BirdLeagueLanding() {
   }, []);
 
   const isMobile = !isDesktop;
-  const live = readInstallEnv().appStoreLive;
+  const { appStoreLive: live, playLive } = readInstallEnv();
   const install = installLink({ type: 'home' }, 'Download on the App Store');
   const storeHref = appStoreUrl(ref);
   const openMenu = () => setMenuOpen(true);
@@ -262,6 +266,16 @@ export default function BirdLeagueLanding() {
       style={{ ...buttonBase, background: CORAL_BUTTON, color: '#ffffff', ...style }}
     >
       {install.label}
+    </a>
+  );
+  const playButton = (style: CSSProperties, onClick?: () => void) => (
+    <a
+      href={PLAY_URL}
+      onClick={onClick}
+      className="btn-cta-orange"
+      style={{ ...buttonBase, background: CORAL_BUTTON, color: '#ffffff', ...style }}
+    >
+      {PLAY_LABEL}
     </a>
   );
 
@@ -309,7 +323,15 @@ export default function BirdLeagueLanding() {
                   {l.label}
                 </a>
               ))}
-              {live && storeButton({ fontSize: 15, padding: '10px 22px' })}
+              {(live || playLive) && (
+                <a
+                  href="#top"
+                  className="btn-cta-orange"
+                  style={{ ...buttonBase, background: CORAL_BUTTON, color: '#ffffff', fontSize: 15, padding: '10px 22px' }}
+                >
+                  Get the app
+                </a>
+              )}
             </nav>
           )}
           {isMobile && (
@@ -390,13 +412,20 @@ export default function BirdLeagueLanding() {
             ))}
           </nav>
           <div style={{ marginTop: 'auto' }}>
-            {live ? (
-              storeButton({ display: 'block' }, closeMenu)
-            ) : (
-              <p style={{ margin: 0, textAlign: 'center', fontSize: 16, fontWeight: 700, color: NAVY }}>
-                {LAUNCH_NOTICE}
-              </p>
-            )}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              {live ? (
+                storeButton({ display: 'block' }, closeMenu)
+              ) : (
+                <p style={{ margin: 0, textAlign: 'center', fontSize: 16, fontWeight: 700, color: NAVY }}>
+                  {LAUNCH_NOTICE}
+                </p>
+              )}
+              {playLive ? (
+                playButton({ display: 'block' }, closeMenu)
+              ) : (
+                <p style={{ margin: 0, textAlign: 'center', fontSize: 15, color: MUTED }}>{ANDROID_SOON}</p>
+              )}
+            </div>
           </div>
         </div>
       )}
@@ -435,12 +464,19 @@ export default function BirdLeagueLanding() {
               textWrap: 'balance',
             }}
           >
-            iPhone · US and Canada
+            {isDesktop ? (
+              'iPhone and Android · US and Canada'
+            ) : (
+              <>
+                <span style={{ display: 'block' }}>iPhone and Android</span>
+                <span style={{ display: 'block' }}>US and Canada</span>
+              </>
+            )}
           </span>
           <h1
             style={{
               margin: 0,
-              fontSize: 'clamp(40px,10vw,72px)',
+              fontSize: 'clamp(32px,10vw,72px)',
               fontWeight: 800,
               letterSpacing: '-1px',
               lineHeight: 1.02,
@@ -486,14 +522,18 @@ export default function BirdLeagueLanding() {
                 }}
               >
                 <span style={{ fontSize: 15, fontWeight: 600, color: 'rgba(255,255,255,0.88)' }}>
-                  Opens on the App Store{' '}
+                  iPhone: opens on the App Store{' '}
                 </span>
                 <span style={{ display: 'block', fontSize: 22, fontWeight: 800, letterSpacing: '-0.3px' }}>
                   Friday, January 1
                 </span>
               </p>
             )}
+            {playLive && playButton({ boxShadow: '0 10px 28px rgba(0,0,0,0.25)' })}
           </div>
+          {!playLive && (
+            <p style={{ margin: 0, fontSize: 15, fontWeight: 600, color: 'rgba(255,255,255,0.88)' }}>{ANDROID_SOON}</p>
+          )}
         </div>
 
         {/* The logo rising like the sun behind the ridge */}

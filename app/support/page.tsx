@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import LegalPage, { legalStyles as s } from '@/components/LegalPage';
-import { installLink, LAUNCH_NOTICE, readInstallEnv } from '@/lib/install';
+import { ANDROID_SOON, installLink, LAUNCH_NOTICE, PLAY_LABEL, PLAY_URL, readInstallEnv } from '@/lib/install';
 
 // SOURCE OF RECORD: docs/support.html in the bird-league-app repo.
 // This page mirrors it. It is the target of the App Store support URL, which
@@ -14,11 +14,22 @@ export const metadata: Metadata = {
     'How to get help with Bird League, answers to common questions, and how to report a problem.',
 };
 
+const storeButton = {
+  display: 'inline-block',
+  background: '#bd4a17',
+  color: '#ffffff',
+  fontSize: 16,
+  fontWeight: 700,
+  whiteSpace: 'nowrap',
+  padding: '14px 24px',
+  borderRadius: 999,
+} as const;
+
 export default function SupportPage() {
   const install = installLink({ type: 'support' }, 'Download on the App Store');
   // Before launch the App Store link is a 404, so the page says when it opens
   // instead of offering a button (SITE-LAUNCH-1).
-  const live = readInstallEnv().appStoreLive;
+  const { appStoreLive: live, playLive } = readInstallEnv();
   return (
     <LegalPage title="Support" meta="Get in, we're going birding" footer={
       <p style={{ margin: 0 }}>
@@ -30,25 +41,23 @@ export default function SupportPage() {
       {/* The install button is site chrome, not mirrored support copy, so it
           has no counterpart in docs/support.html. Where it goes is
           lib/install.ts. */}
-      {live ? (
-        <a
-          href={install.href}
-          className="btn-cta-orange"
-          style={{
-            display: 'inline-block',
-            background: '#bd4a17',
-            color: '#ffffff',
-            fontSize: 17,
-            fontWeight: 700,
-            padding: '14px 30px',
-            borderRadius: 999,
-          }}
-        >
-          {install.label}
-        </a>
-      ) : (
-        <p style={{ margin: 0, fontSize: 17, fontWeight: 700, color: '#2c4a7c' }}>{LAUNCH_NOTICE}</p>
-      )}
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
+        {live ? (
+          <a href={install.href} className="btn-cta-orange" style={storeButton}>
+            {install.label}
+          </a>
+        ) : (
+          <p style={{ margin: 0, fontSize: 16, fontWeight: 600, color: '#1a1a2e', flexBasis: '100%' }}>{LAUNCH_NOTICE}</p>
+        )}
+        {/* Android, by its own switch (SITE-ANDROID-1). */}
+        {playLive ? (
+          <a href={PLAY_URL} className="btn-cta-orange" style={storeButton}>
+            {PLAY_LABEL}
+          </a>
+        ) : (
+          <p style={{ margin: 0, fontSize: 15, color: '#5b6270', flexBasis: '100%' }}>{ANDROID_SOON}</p>
+        )}
+      </div>
 
       <h2 style={s.h2}>What Bird League is</h2>
       <p style={s.p}>
@@ -84,7 +93,7 @@ export default function SupportPage() {
         <li style={s.li}>The email address on your Bird League account</li>
         <li style={s.li}>What you were doing when the problem happened</li>
         <li style={s.li}>The name of your league, if the problem involves one</li>
-        <li style={s.li}>Your device and iOS version</li>
+        <li style={s.li}>Your phone model and its iOS or Android version</li>
         <li style={s.li}>A screenshot, if there is something to see</li>
       </ul>
 
@@ -149,7 +158,7 @@ export default function SupportPage() {
       <h3 style={s.h3}>I did not get a notification.</h3>
       <p style={s.p}>
         Check Settings inside the app, where each notification type can be turned on or off
-        individually, then check that Bird League is allowed to send notifications in your iOS
+        individually, then check that Bird League is allowed to send notifications in your phone&apos;s
         Settings.
       </p>
 

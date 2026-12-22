@@ -959,8 +959,8 @@ export default function BirdLeagueLanding() {
             >
               Bird League shirts
             </h2>
-            {/* Our own shirts page, which links on to the Bird League collection and nothing
-                else at ChuckleFits (lib/merch.ts). */}
+            {/* Our own shirts page, which opens Shopify's checkout and never a ChuckleFits
+                store page (lib/merch-shop.ts). */}
             <Link
               href="/merch"
               className="btn-cta-orange"

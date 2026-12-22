@@ -59,6 +59,10 @@ How a request is answered (`cloudflare/worker.ts`):
    a plain Worker request 10 ms of processor time, and one preview picture takes
    hundreds.
 
+The Worker answers `birdleague.app/*` (the route in `wrangler.jsonc`) while the
+`birdleague.app` record in Cloudflare's DNS is set to Proxied. The test address
+is the Worker's `workers.dev` one, kept out of search results.
+
 Pictures are resized once, before the build, by `scripts/make-images.mjs`, and
 `lib/image-loader.ts` points `next/image` at the copies. No paid image service.
 

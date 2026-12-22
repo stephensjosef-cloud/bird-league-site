@@ -9,6 +9,9 @@ const APP = '.next/server/app';
 const ASSETS = '.open-next/assets';
 
 const headers = [
+  // Same promise Vercel makes: browsers only ever use https here.
+  '/*',
+  '  Strict-Transport-Security: max-age=63072000',
   '/_next/static/*',
   '  Cache-Control: public,max-age=31536000,immutable',
   // The test address stays out of search results. cloudflare/worker.ts does the

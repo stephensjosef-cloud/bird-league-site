@@ -63,12 +63,11 @@ const worker: ExportedHandler<Env> = {
     }
 
     const response = await env.SITE.get(env.SITE.idFromName(serverFor(pathname))).fetch(request);
-    if (!hostname.endsWith('.workers.dev')) return response;
-
+    const answer = new Response(response.body, response);
+    answer.headers.set('Strict-Transport-Security', 'max-age=63072000');
     // The test address stays out of search results.
-    const unlisted = new Response(response.body, response);
-    unlisted.headers.set('X-Robots-Tag', 'noindex');
-    return unlisted;
+    if (hostname.endsWith('.workers.dev')) answer.headers.set('X-Robots-Tag', 'noindex');
+    return answer;
   },
 };
 

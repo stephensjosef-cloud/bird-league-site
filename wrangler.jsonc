@@ -4,6 +4,11 @@
   "main": "cloudflare/worker.ts",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // The real address. Cloudflare only sends it here while birdleague.app is set
+  // to Proxied in the zone's DNS records, so switching that one record to
+  // "DNS only" puts the old host back.
+  "routes": [{ "pattern": "birdleague.app/*", "zone_name": "birdleague.app" }],
+  "workers_dev": true, // the test address
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "durable_objects": { "bindings": [{ "name": "SITE", "class_name": "SiteServer" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["SiteServer"] }],

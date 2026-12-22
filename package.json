@@ -3,26 +3,34 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/make-images.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/make-images.mjs",
     "build": "next build",
+    "cf:build": "opennextjs-cloudflare build && node scripts/cloudflare-assets.mjs",
+    "cf:preview": "npm run cf:build && wrangler dev",
+    "cf:deploy": "wrangler deploy",
     "start": "next start",
     "lint": "eslint",
     "test:export": "node scripts/test-ebird-export-files.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.116.0",
-    "next": "16.2.12",
+    "next": "16.5.3",
     "react": "19.2.4",
     "react-dom": "19.2.4"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "1.21.2",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.2.12",
+    "eslint-config-next": "16.5.3",
+    "sharp": "0.35.6",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "4.177.0"
   }
 }

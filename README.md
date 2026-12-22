@@ -1,7 +1,7 @@
 # bird-league-site
 
-Marketing site and legal pages for Bird League. Next.js App Router, deployed on
-Vercel.
+Marketing site and legal pages for Bird League. Next.js App Router. Live on
+Vercel; being moved to Cloudflare Workers (see Hosting on Cloudflare).
 
 ## Routes
 
@@ -37,10 +37,39 @@ function in the database and returns six display fields with no identifiers of
 any kind. See the header comment in `lib/supabase.ts` before adding a second
 call from here.
 
+## Hosting on Cloudflare
+
+The same Next.js code, packaged by `@opennextjs/cloudflare` to run on Workers
+within the free plan. `npm run build` still works anywhere, so Vercel can serve
+the same commit.
+
+| Command | What it does |
+|---|---|
+| `npm run cf:build` | Builds the site for Cloudflare. This is the build command in the Worker's settings. |
+| `npm run cf:preview` | Builds it and serves it at http://localhost:8787. Put test values in `.dev.vars`. |
+| `npm run cf:deploy` | Puts the last build online (`wrangler deploy`). |
+
+How a request is answered (`cloudflare/worker.ts`):
+
+1. Pages finished at build time (`/`, `/merch`, `/privacy`, `/support`, `/terms`,
+   `/pecking-order`) are plain files. `scripts/cloudflare-assets.mjs` puts them there.
+2. The Apple association file is answered by the Worker itself.
+3. Everything else (duel, league and clan links, preview pictures, `/export`,
+   `/league`) runs the Next.js server inside a Durable Object. The free plan gives
+   a plain Worker request 10 ms of processor time, and one preview picture takes
+   hundreds.
+
+Pictures are resized once, before the build, by `scripts/make-images.mjs`, and
+`lib/image-loader.ts` points `next/image` at the copies. No paid image service.
+
 ## Environment variables
 
-All of these are set in the Vercel project settings. None of them belong in the
-repo, and `.env*` is gitignored.
+All of these are set in the host's settings, never in the repo; `.env*` and
+`.dev.vars*` are gitignored. On Vercel they are the project's environment
+variables. On Cloudflare, `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `APPLE_TEAM_ID`
+go under the Worker's Settings > Variables and Secrets, and every
+`NEXT_PUBLIC_*` goes under Settings > Build > Build variables and secrets,
+because Next.js reads those while it builds.
 
 | Variable | Needed by | Notes |
 |---|---|---|

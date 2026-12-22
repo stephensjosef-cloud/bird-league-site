@@ -1,0 +1,30 @@
+// Runs after `opennextjs-cloudflare build`. Copies every page Next.js finished
+// at build time into the folder Cloudflare serves files from, so those pages are
+// plain files there. See cloudflare/worker.ts for why.
+
+import { cp, readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+
+const APP = '.next/server/app';
+const ASSETS = '.open-next/assets';
+
+const headers = ['/_next/static/*', '  Cache-Control: public,max-age=31536000,immutable'];
+const { routes } = JSON.parse(await readFile('.next/prerender-manifest.json', 'utf8'));
+const pages = [];
+
+for (const [route, info] of Object.entries(routes)) {
+  if (route.startsWith('/_')) continue; // the error pages, which the server answers with their own status
+  if (info.initialRevalidateSeconds !== false) continue; // a page that refreshes itself stays on the server
+  const name = route === '/' ? '/index' : route;
+  if (info.initialHeaders) {
+    // A finished file rather than a page, such as the home preview picture.
+    await cp(join(APP, `${name}.body`), join(ASSETS, name));
+    headers.push(route, `  Content-Type: ${info.initialHeaders['content-type']}`);
+  } else {
+    await cp(join(APP, `${name}.html`), join(ASSETS, `${name}.html`));
+  }
+  pages.push(route);
+}
+
+await writeFile(join(ASSETS, '_headers'), `${headers.join('\n')}\n`);
+console.log(`Ready-made on Cloudflare: ${pages.join(' ')}`);

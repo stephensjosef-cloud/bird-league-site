@@ -1,0 +1,10 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "allowJs": false,
+    "lib": ["esnext"],
+    "types": ["@cloudflare/workers-types", "node"]
+  },
+  "include": ["worker.ts", "open-next.d.ts"],
+  "exclude": []
+}

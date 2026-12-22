@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "bird-league-site",
+  "main": "cloudflare/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "durable_objects": { "bindings": [{ "name": "SITE", "class_name": "SiteServer" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["SiteServer"] }],
+  // SUPABASE_URL, SUPABASE_ANON_KEY and APPLE_TEAM_ID are set in the Cloudflare
+  // dashboard. This line stops a deploy from wiping them.
+  "keep_vars": true,
+  "observability": { "enabled": true }
+}

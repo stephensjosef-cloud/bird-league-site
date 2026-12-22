@@ -1,6 +1,5 @@
-import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
+import { LOGO_PNG } from '@/lib/og-logo';
 import type { DuelPreview, LeagueInvitePreview } from '@/lib/supabase';
 
 // The link preview picture every page shares (Open Graph and Twitter, 1200 by
@@ -19,18 +18,6 @@ const NAVY = '#2c4a7c';
 const CORAL = '#e8632a';
 const GOLD = '#f0b429';
 const INK = '#1a1a2e';
-
-let logoData: Promise<string> | null = null;
-
-/** The logo as a data URL, read once per server instance. */
-function logo(): Promise<string> {
-  if (!logoData) {
-    logoData = readFile(join(process.cwd(), 'public', 'bird-league-logo.png')).then(
-      (b) => `data:image/png;base64,${b.toString('base64')}`,
-    );
-  }
-  return logoData;
-}
 
 export type OgCardProps = {
   /** Small gold line above the title, in capitals. */
@@ -57,7 +44,6 @@ function titleSize(title: string): number {
 }
 
 export async function ogCard({ eyebrow, title, lines = [], action }: OgCardProps): Promise<ImageResponse> {
-  const src = await logo();
   const size = titleSize(title);
 
   return new ImageResponse(
@@ -99,7 +85,7 @@ export async function ogCard({ eyebrow, title, lines = [], action }: OgCardProps
           }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={src} width={346} height={374} alt="" />
+          <img src={LOGO_PNG} width={346} height={374} alt="" />
         </div>
 
         {/* The ridge line and the dark ground under it */}

@@ -20,6 +20,14 @@
 # production
 /build
 
+# cloudflare
+/.open-next/
+/.wrangler/
+.dev.vars*
+
+# made by scripts/make-images.mjs
+/public/_img/
+
 # misc
 .DS_Store
 *.pem

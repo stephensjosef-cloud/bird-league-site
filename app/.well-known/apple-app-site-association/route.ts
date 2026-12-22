@@ -10,7 +10,7 @@
 // It must be served over HTTPS with no redirects. Vercel does that already.
 //
 // ============================================================================
-// THE TEAM ID IS NOT IN THIS REPO AND MUST BE SET ON VERCEL.
+// THE TEAM ID IS NOT IN THIS REPO AND MUST BE SET ON THE HOST.
 // ============================================================================
 // An appID is "<TeamID>.<BundleID>". The bundle id is com.josef.birdleague
 // (app.json). The ten character Team ID lives only in the Apple Developer
@@ -18,7 +18,8 @@
 // EAS managed builds, so there is no ios/ directory and no .xcodeproj in the
 // app repo to read it from.
 //
-// Set it in the Vercel project settings:
+// Set it in the host's settings (Vercel, and the Cloudflare Worker, whose
+// cloudflare/worker.ts calls GET below directly):
 //
 //   APPLE_TEAM_ID   e.g. ABCDE12345
 //

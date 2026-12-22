@@ -8,7 +8,14 @@ import { join } from 'node:path';
 const APP = '.next/server/app';
 const ASSETS = '.open-next/assets';
 
-const headers = ['/_next/static/*', '  Cache-Control: public,max-age=31536000,immutable'];
+const headers = [
+  '/_next/static/*',
+  '  Cache-Control: public,max-age=31536000,immutable',
+  // The test address stays out of search results. cloudflare/worker.ts does the
+  // same for the pages it answers.
+  'https://:worker.:account.workers.dev/*',
+  '  X-Robots-Tag: noindex',
+];
 const { routes } = JSON.parse(await readFile('.next/prerender-manifest.json', 'utf8'));
 const pages = [];
 

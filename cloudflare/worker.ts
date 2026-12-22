@@ -32,7 +32,7 @@ export class SiteServer extends DurableObject<Env> {
 
 const worker: ExportedHandler<Env> = {
   async fetch(request, env) {
-    const { pathname } = new URL(request.url);
+    const { hostname, pathname } = new URL(request.url);
 
     if (pathname === '/.well-known/apple-app-site-association') {
       return appleAppSiteAssociation();
@@ -40,7 +40,13 @@ const worker: ExportedHandler<Env> = {
 
     // One object for the whole site: even awake all day it stays inside the
     // free plan's daily allowance, which two or more might not.
-    return env.SITE.get(env.SITE.idFromName('site')).fetch(request);
+    const response = await env.SITE.get(env.SITE.idFromName('site')).fetch(request);
+    if (!hostname.endsWith('.workers.dev')) return response;
+
+    // The test address stays out of search results.
+    const unlisted = new Response(response.body, response);
+    unlisted.headers.set('X-Robots-Tag', 'noindex');
+    return unlisted;
   },
 };
 

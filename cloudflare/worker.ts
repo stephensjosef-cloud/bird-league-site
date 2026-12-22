@@ -48,10 +48,18 @@ function serverFor(pathname: string): string {
 
 const worker: ExportedHandler<Env> = {
   async fetch(request, env) {
-    const { hostname, pathname } = new URL(request.url);
+    const url = new URL(request.url);
+    const { hostname, pathname } = url;
 
     if (pathname === '/.well-known/apple-app-site-association') {
       return appleAppSiteAssociation();
+    }
+
+    // Phones like to capitalise a typed address: /Join/CODE goes to /join/CODE.
+    const page = pathname.split('/')[1];
+    if (page !== page.toLowerCase()) {
+      url.pathname = `/${page.toLowerCase()}${pathname.slice(page.length + 1)}`;
+      return Response.redirect(url.href, 308);
     }
 
     const response = await env.SITE.get(env.SITE.idFromName(serverFor(pathname))).fetch(request);

@@ -1,0 +1,28 @@
+/* Colours are the home page's (components/BirdLeagueLanding.tsx). */
+.page { min-height: 100dvh; background: #fafaff; color: #1a1a2e; }
+.bar { background: #ffffff; border-bottom: 1px solid rgba(44, 74, 124, 0.09); }
+.barInner { max-width: 1100px; margin: 0 auto; padding: 0 20px; height: 64px; display: flex; align-items: center; }
+.brand { display: flex; align-items: center; gap: 10px; min-height: 44px; color: #1a1a2e; font-size: 18px; font-weight: 800; letter-spacing: -0.4px; }
+.logo { height: 40px; width: auto; }
+.main { max-width: 1100px; margin: 0 auto; padding: clamp(36px, 7vw, 72px) 20px clamp(56px, 8vw, 96px); }
+.intro { max-width: 600px; margin-bottom: clamp(28px, 5vw, 44px); }
+.title { margin: 0 0 12px; font-size: clamp(36px, 9vw, 56px); font-weight: 800; letter-spacing: -1px; line-height: 1.05; }
+.sub { margin: 0; font-size: 17px; line-height: 1.6; color: #5b6270; text-wrap: pretty; }
+.grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 20px; }
+.card { display: flex; flex-direction: column; height: 100%; box-sizing: border-box; padding: 14px 14px 20px; background: #ffffff; border: 1px solid rgba(44, 74, 124, 0.12); border-radius: 20px; color: #1a1a2e; transition: border-color 0.15s, box-shadow 0.15s; }
+.card:hover { color: #1a1a2e; border-color: #2c4a7c; box-shadow: 0 6px 18px rgba(44, 74, 124, 0.08); }
+.card:focus-visible, .button:focus-visible, .brand:focus-visible { outline: 3px solid #2c4a7c; outline-offset: 3px; }
+.shot { display: block; border-radius: 12px; overflow: hidden; background: #ffffff; }
+.img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
+.row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 14px 6px 0; }
+.name { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
+.price { font-size: 17px; font-weight: 700; white-space: nowrap; }
+.garment { padding: 4px 6px 0; font-size: 15px; font-weight: 600; color: #2c4a7c; }
+.detail { padding: 2px 6px 0; font-size: 15px; color: #5b6270; }
+.shop { margin: clamp(32px, 6vw, 52px) 0 0; text-align: center; }
+.button { display: inline-block; padding: 16px 28px; border-radius: 999px; background: #bd4a17; color: #ffffff; font-size: 17px; font-weight: 700; }
+.footer { border-top: 1px solid rgba(44, 74, 124, 0.09); padding: 28px 0; }
+.footerInner { max-width: 1100px; padding: 0 20px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 14px; font-weight: 600; }
+.footerInner a { color: #5b6270; padding: 6px 0; }
+@media (min-width: 600px) { .grid { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 960px) { .grid { grid-template-columns: 1fr 1fr 1fr; } }

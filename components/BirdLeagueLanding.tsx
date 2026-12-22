@@ -132,6 +132,7 @@ const CONSERVATION: { name: string; host: string; href: string }[] = [
 const NAV_LINKS: { href: string; label: string }[] = [
   { href: '#how', label: 'How to play' },
   { href: '#birders', label: 'For birders' },
+  { href: '/merch', label: 'Shirts' },
   { href: '#about', label: 'About' },
   { href: '#contact', label: 'Contact' },
 ];
@@ -956,31 +957,17 @@ export default function BirdLeagueLanding() {
                 textWrap: 'pretty',
               }}
             >
-              From the same nest: check out Chucklefits.
+              Bird League shirts
             </h2>
-            <p
-              style={{
-                margin: 0,
-                fontSize: 17,
-                lineHeight: 1.7,
-                color: 'rgba(255,255,255,0.82)',
-                maxWidth: 520,
-                textWrap: 'pretty',
-              }}
-            >
-              Bird League shirts and gear.
-            </p>
-            {/* Collection URL only, never the Chucklefits store homepage. The store nav carries
-                unrelated collections, and a birding visitor should land on the Bird League shelf. */}
-            <a
-              href="https://chucklefits.com/collections/bird-league"
-              target="_blank"
-              rel="noopener noreferrer"
+            {/* Our own shirts page, which links on to the Bird League collection and nothing
+                else at ChuckleFits (lib/merch.ts). */}
+            <Link
+              href="/merch"
               className="btn-cta-orange"
               style={{ ...buttonBase, fontSize: 16, padding: '15px 32px', background: CORAL_BUTTON, color: '#ffffff' }}
             >
-              Visit Chucklefits
-            </a>
+              See the shirts
+            </Link>
           </div>
         </div>
       </section>

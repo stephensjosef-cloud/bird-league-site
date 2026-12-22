@@ -11,6 +11,7 @@ Vercel.
 | `/privacy` | `app/privacy/page.tsx` | Privacy policy. **App Store privacy policy URL.** Apple requires this to be reachable without installing the app. |
 | `/support` | `app/support/page.tsx` | Support page. **App Store support URL.** Same requirement. |
 | `/terms` | `app/terms/page.tsx` | Terms of service. The app renders this text in full during signup; this route is the public copy. |
+| `/merch` | `app/merch/page.tsx` | Bird League shirts, G-rated. Shirts are hand-picked in `lib/merch.ts`; the only store address it links to is the Bird League collection. |
 | `/d/[code]` | `app/d/[code]/page.tsx` | Duel invite landing page. Reads the challenge from Supabase and renders who is challenging you. |
 | `/.well-known/apple-app-site-association` | `app/.well-known/apple-app-site-association/route.ts` | Apple App Site Association. Makes `/d/*` open the iOS app directly. |
 

@@ -1,7 +1,7 @@
 # bird-league-site
 
 Marketing site and legal pages for Bird League. Next.js App Router. Live on
-Vercel; being moved to Cloudflare Workers (see Hosting on Cloudflare).
+Cloudflare Workers since 2026-12-22 (see Hosting on Cloudflare).
 
 ## Routes
 
@@ -40,8 +40,11 @@ call from here.
 ## Hosting on Cloudflare
 
 The same Next.js code, packaged by `@opennextjs/cloudflare` to run on Workers
-within the free plan. `npm run build` still works anywhere, so Vercel can serve
-the same commit.
+within the free plan. **A push to `main` builds the site and puts it online.**
+
+The old Vercel project still holds the site as it was on 2026-12-22, as the way
+back: in Cloudflare's DNS records for the zone, set `birdleague.app` from Proxied
+to DNS only. `vercel.json` stops Vercel from building new commits.
 
 | Command | What it does |
 |---|---|
@@ -69,11 +72,10 @@ Pictures are resized once, before the build, by `scripts/make-images.mjs`, and
 ## Environment variables
 
 All of these are set in the host's settings, never in the repo; `.env*` and
-`.dev.vars*` are gitignored. On Vercel they are the project's environment
-variables. On Cloudflare, `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `APPLE_TEAM_ID`
-go under the Worker's Settings > Variables and Secrets, and every
-`NEXT_PUBLIC_*` goes under Settings > Build > Build variables and secrets,
-because Next.js reads those while it builds.
+`.dev.vars*` are gitignored. In Cloudflare, `SUPABASE_URL`, `SUPABASE_ANON_KEY`
+and `APPLE_TEAM_ID` go under the Worker's Settings > Runtime variables and
+secrets, and every `NEXT_PUBLIC_*` goes under Settings > Builds > Variables
+and secrets, because Next.js reads those while it builds.
 
 | Variable | Needed by | Notes |
 |---|---|---|
@@ -111,13 +113,13 @@ person holding a three-day duel code cannot wait for launch.
 people to a store says where Android users go too (`components/AndroidLine.tsx`
 on the invite pages).
 
-**Google Play day.** Set `NEXT_PUBLIC_PLAY_LIVE` to `1` for Production in Vercel
-and redeploy only after
+**Google Play day.** Set the build variable `NEXT_PUBLIC_PLAY_LIVE` to `1` in
+Cloudflare and rebuild only after
 https://play.google.com/store/apps/details?id=com.josef.birdleague loads the
 Bird League page in a private window.
 
-**Launch day.** Set `NEXT_PUBLIC_APP_STORE_LIVE` to `1` for Production in
-Vercel and redeploy only after https://apps.apple.com/app/id6778868680 loads
+**Launch day.** Set the build variable `NEXT_PUBLIC_APP_STORE_LIVE` to `1` in
+Cloudflare and rebuild only after https://apps.apple.com/app/id6778868680 loads
 the Bird League page in a private window.
 
 The home page's kickoff card (the January Open League and First Bird of 2027)

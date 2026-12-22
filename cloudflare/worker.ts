@@ -46,23 +46,28 @@ function serverFor(pathname: string): string {
   return `picture-${sum % PICTURE_SERVERS}`;
 }
 
+async function answerFor(request: Request, env: Env): Promise<Response> {
+  const url = new URL(request.url);
+  const { pathname } = url;
+
+  if (pathname === '/.well-known/apple-app-site-association') {
+    return appleAppSiteAssociation();
+  }
+
+  // Phones like to capitalise a typed address: /Join/CODE goes to /join/CODE.
+  const page = pathname.split('/')[1];
+  if (page !== page.toLowerCase()) {
+    url.pathname = `/${page.toLowerCase()}${pathname.slice(page.length + 1)}`;
+    return Response.redirect(url.href, 308);
+  }
+
+  return env.SITE.get(env.SITE.idFromName(serverFor(pathname))).fetch(request);
+}
+
 const worker: ExportedHandler<Env> = {
   async fetch(request, env) {
-    const url = new URL(request.url);
-    const { hostname, pathname } = url;
-
-    if (pathname === '/.well-known/apple-app-site-association') {
-      return appleAppSiteAssociation();
-    }
-
-    // Phones like to capitalise a typed address: /Join/CODE goes to /join/CODE.
-    const page = pathname.split('/')[1];
-    if (page !== page.toLowerCase()) {
-      url.pathname = `/${page.toLowerCase()}${pathname.slice(page.length + 1)}`;
-      return Response.redirect(url.href, 308);
-    }
-
-    const response = await env.SITE.get(env.SITE.idFromName(serverFor(pathname))).fetch(request);
+    const { hostname } = new URL(request.url);
+    const response = await answerFor(request, env);
     const answer = new Response(response.body, response);
     answer.headers.set('Strict-Transport-Security', 'max-age=63072000');
     // The test address stays out of search results.

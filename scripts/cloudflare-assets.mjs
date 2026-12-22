@@ -29,6 +29,7 @@ for (const [route, info] of Object.entries(routes)) {
     headers.push(route, `  Content-Type: ${info.initialHeaders['content-type']}`);
   } else {
     await cp(join(APP, `${name}.html`), join(ASSETS, `${name}.html`));
+    headers.push(route, '  Content-Type: text/html; charset=utf-8');
   }
   pages.push(route);
 }

@@ -30,6 +30,22 @@ export class SiteServer extends DurableObject<Env> {
   }
 }
 
+// How many servers share the preview pictures.
+const PICTURE_SERVERS = 4;
+
+/**
+ * Which server answers a path. An object does one thing at a time and a picture
+ * takes about a second, so pictures have servers of their own: a rush of shared
+ * links never holds up the invite pages. The same picture always goes to the
+ * same server.
+ */
+function serverFor(pathname: string): string {
+  if (!pathname.endsWith('/opengraph-image')) return 'site';
+  let sum = 0;
+  for (const char of pathname) sum = (sum * 31 + char.charCodeAt(0)) % 9973;
+  return `picture-${sum % PICTURE_SERVERS}`;
+}
+
 const worker: ExportedHandler<Env> = {
   async fetch(request, env) {
     const { hostname, pathname } = new URL(request.url);
@@ -38,9 +54,7 @@ const worker: ExportedHandler<Env> = {
       return appleAppSiteAssociation();
     }
 
-    // One object for the whole site: even awake all day it stays inside the
-    // free plan's daily allowance, which two or more might not.
-    const response = await env.SITE.get(env.SITE.idFromName('site')).fetch(request);
+    const response = await env.SITE.get(env.SITE.idFromName(serverFor(pathname))).fetch(request);
     if (!hostname.endsWith('.workers.dev')) return response;
 
     // The test address stays out of search results.

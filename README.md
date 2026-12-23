@@ -12,6 +12,7 @@ Cloudflare Workers since 2026-12-22 (see Hosting on Cloudflare).
 | `/support` | `app/support/page.tsx` | Support page. **App Store support URL.** Same requirement. |
 | `/terms` | `app/terms/page.tsx` | Terms of service. The app renders this text in full during signup; this route is the public copy. |
 | `/merch` | `app/merch/page.tsx` | Bird League shirts, G-rated. Shirts are hand-picked in `lib/merch.ts`. Sizes, prices and stock are read live from the shop in the browser, and Check out opens Shopify's checkout, never a store page (`lib/merch-shop.ts`). |
+| `/firstbird` | `app/firstbird/page.tsx` -> `components/FirstBird.tsx` | First Bird of 2027: anyone adds the first bird they saw or heard, and its county lights up on a map. Opens and closes by itself (January 1 to 7). See The First Bird count. |
 | `/d/[code]` | `app/d/[code]/page.tsx` | Duel invite landing page. Reads the challenge from Supabase and renders who is challenging you. |
 | `/.well-known/apple-app-site-association` | `app/.well-known/apple-app-site-association/route.ts` | Apple App Site Association. Makes `/d/*` open the iOS app directly. |
 
@@ -37,6 +38,28 @@ function in the database and returns six display fields with no identifiers of
 any kind. See the header comment in `lib/supabase.ts` before adding a second
 call from here.
 
+## The First Bird count
+
+`/firstbird` sends a bird and a county to `/api/first-bird`, answered by
+`cloudflare/first-bird.ts` from a Durable Object of its own. It stores counts (hour,
+place, bird, how many) and nothing about a person, and it never touches Supabase.
+Its header says how to stop new birds at once (`FIRST_BIRD` = `off`, a runtime variable)
+and how to take out bad entries.
+
+The `workers.dev` test address and localhost use a separate practice count that is
+always open. `npm run test:firstbird` checks it, and refuses the real address.
+`birdleague.app/firstbird?place=CA-097` opens on one county (the state, then the last
+three digits of its FIPS code); Canadian cities go by name, `?place=ON-Toronto`.
+
+The map, places and bird list in `lib/first-bird/*.json` are made by
+`scripts/make-first-bird-data.mjs`.
+
+**Taking the page down again:** remove the page, its link and the `/api/first-bird`
+line, but keep the `FirstBird` class, its binding and the `v2` migration in
+`wrangler.jsonc`. Cloudflare refuses a deploy that drops a class it holds data for, and
+it can't roll back to a version from before `v2`. That is why the counter goes online
+in a push of its own, before the page.
+
 ## Hosting on Cloudflare
 
 The same Next.js code, packaged by `@opennextjs/cloudflare` to run on Workers
@@ -55,9 +78,10 @@ to DNS only. `vercel.json` stops Vercel from building new commits.
 How a request is answered (`cloudflare/worker.ts`):
 
 1. Pages finished at build time (`/`, `/merch`, `/privacy`, `/support`, `/terms`,
-   `/pecking-order`) are plain files. `scripts/cloudflare-assets.mjs` puts them there.
+   `/pecking-order`, `/firstbird`) are plain files. `scripts/cloudflare-assets.mjs` puts them there.
 2. The Apple association file is answered by the Worker itself.
-3. Everything else (duel, league and clan links, preview pictures, `/export`,
+3. `/api/first-bird` is the First Bird count, in a Durable Object of its own.
+4. Everything else (duel, league and clan links, preview pictures, `/export`,
    `/league`) runs the Next.js server inside a Durable Object. The free plan gives
    a plain Worker request 10 ms of processor time, and one preview picture takes
    hundreds.

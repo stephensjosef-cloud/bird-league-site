@@ -3,8 +3,8 @@
 
 import { BIRDS, type Box, type DailyBird } from './daily-birds.ts';
 
-/** Puzzle 1 is this day. Months count from 0, so 0 is January. */
-const FIRST_DAY = Date.UTC(2027, 0, 1);
+/** Puzzle 1 is this day. Months count from 0, so 11 is December. */
+const FIRST_DAY = Date.UTC(2026, 11, 23);
 const DAY_MS = 86_400_000;
 
 /** How far out each look is, from the close-up (0) to the whole painting (1). */

@@ -805,6 +805,22 @@ export default function BirdLeagueLanding() {
                       Log your first bird of the year and share its card.
                       {newYearsDay && ' Log 10 species on January 1 to earn the New Year’s Ten badge.'}
                     </span>
+                    <Link
+                      href="/firstbird"
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        alignSelf: 'flex-start',
+                        minHeight: 44,
+                        fontSize: 15,
+                        fontWeight: 700,
+                        color: '#ffffff',
+                        textDecoration: 'underline',
+                        textUnderlineOffset: 3,
+                      }}
+                    >
+                      Put it on the First Bird map
+                    </Link>
                   </div>
                 )}
               </div>

@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Bird League//First Bird of 2027//EN
+BEGIN:VEVENT
+UID:first-bird-2027@birdleague.app
+DTSTAMP:20261223T000000Z
+DTSTART:20270101T080000
+DTEND:20270101T083000
+SUMMARY:First bird of 2027
+DESCRIPTION:Add the first bird you see or hear: https://birdleague.app/firstbird
+URL:https://birdleague.app/firstbird
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:First bird of 2027
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

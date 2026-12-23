@@ -41,12 +41,12 @@ BIRDS.forEach((b, i) => {
   assert.ok(fit.length >= 4, `${b.id}: ${fit.map((c) => c.id)}`);
 });
 
-// The date: the player's own calendar, day 1 on Jan 1 2027 and never less, and no skip when the clocks change.
-assert.equal(puzzleNumber(new Date(2026, 11, 25)), 1);
-assert.equal(puzzleNumber(new Date(2027, 0, 1, 0, 0)), 1);
-assert.equal(puzzleNumber(new Date(2027, 0, 1, 23, 59)), 1);
-assert.equal(puzzleNumber(new Date(2027, 0, 2, 0, 0)), 2);
-for (let d = 1; d <= 365; d += 1) assert.equal(puzzleNumber(new Date(2027, 0, d, 12)), d);
+// The date: the player's own calendar, day 1 on Dec 23 2026 and never less, and no skip when the clocks change.
+assert.equal(puzzleNumber(new Date(2026, 11, 20)), 1);
+assert.equal(puzzleNumber(new Date(2026, 11, 23, 0, 0)), 1);
+assert.equal(puzzleNumber(new Date(2026, 11, 23, 23, 59)), 1);
+assert.equal(puzzleNumber(new Date(2026, 11, 24, 0, 0)), 2);
+for (let d = 1; d <= 365; d += 1) assert.equal(puzzleNumber(new Date(2026, 11, 22 + d, 12)), d);
 assert.equal(puzzle(BIRDS.length + 1), puzzle(1));
 
 // The looks: each stays on the painting and contains the one before, and the last is all of it.

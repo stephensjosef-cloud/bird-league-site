@@ -132,6 +132,7 @@ const CONSERVATION: { name: string; host: string; href: string }[] = [
 const NAV_LINKS: { href: string; label: string }[] = [
   { href: '#how', label: 'How to play' },
   { href: '#birders', label: 'For birders' },
+  { href: '/daily', label: 'Daily bird' },
   { href: '/merch', label: 'Shirts' },
   { href: '#about', label: 'About' },
   { href: '#contact', label: 'Contact' },

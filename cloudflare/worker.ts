@@ -1,7 +1,7 @@
 // The front door of birdleague.app on Cloudflare.
 //
 // Cloudflare looks for a ready-made file first (.open-next/assets), and this
-// Worker only runs when there is none. The home page, /merch, /privacy,
+// Worker only runs when there is none. The home page, /daily, /merch, /privacy,
 // /support, /terms and /pecking-order are ready-made (scripts/cloudflare-assets.mjs),
 // so they never reach this code and cannot be slowed or stopped by it.
 //

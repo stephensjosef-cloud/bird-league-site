@@ -1,0 +1,20 @@
+/* Colours are the home page's (components/BirdLeagueLanding.tsx). */
+.game { width: 100%; max-width: 460px; margin: 0 auto; }
+.picture { display: block; width: 100%; height: auto; aspect-ratio: 196 / 142; background: #dfe9f5; border: 1px solid rgba(44, 74, 124, 0.2); border-radius: 18px; -webkit-touch-callout: none; user-select: none; }
+.points { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.points li { padding: 4px 0; border-radius: 8px; background: #e6e9f1; color: #4d5565; font-size: 15px; font-weight: 700; text-align: center; }
+.points .now { background: #2c4a7c; color: #ffffff; }
+.points .used { background: none; color: #5b6270; text-decoration: line-through; }
+.say { margin: 5px 0; min-height: 22px; font-size: 15px; line-height: 22px; text-align: center; color: #1a1a2e; }
+.names { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.names button { min-height: 44px; padding: 4px 2px; border: 1px solid #7b88a3; border-radius: 10px; background: #ffffff; color: #1a1a2e; font: inherit; font-size: 13px; font-weight: 600; line-height: 1.25; cursor: pointer; touch-action: manipulation; }
+.names button:disabled { border-color: #d5d9e3; background: none; color: #6b7280; text-decoration: line-through; cursor: not-allowed; }
+.zoom { display: block; min-height: 44px; margin: 4px auto 0; padding: 0 12px; border: 0; background: none; color: #2c4a7c; font: inherit; font-size: 15px; font-weight: 700; text-decoration: underline; cursor: pointer; touch-action: manipulation; }
+.answer { padding-top: 16px; text-align: center; }
+.answer h2 { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.5px; line-height: 1.1; outline: none; }
+.answer p { margin: 8px 0 0; font-size: 16px; line-height: 1.5; color: #5b6270; text-wrap: pretty; }
+.answer .score { font-size: 17px; font-weight: 700; color: #1a1a2e; }
+.send { width: 100%; min-height: 52px; margin-top: 18px; border: 0; border-radius: 999px; background: #bd4a17; color: #ffffff; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; }
+.answer .byHand { padding: 12px; border: 1px solid #7b88a3; border-radius: 10px; color: #1a1a2e; text-align: left; white-space: pre-line; user-select: all; overflow-wrap: anywhere; }
+.game button:focus-visible { outline: 3px solid #e8632a; outline-offset: 2px; }
+@media (min-width: 480px) { .names button { font-size: 15px; } }

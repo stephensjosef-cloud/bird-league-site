@@ -12,6 +12,7 @@ Cloudflare Workers since 2026-12-22 (see Hosting on Cloudflare).
 | `/support` | `app/support/page.tsx` | Support page. **App Store support URL.** Same requirement. |
 | `/terms` | `app/terms/page.tsx` | Terms of service. The app renders this text in full during signup; this route is the public copy. |
 | `/merch` | `app/merch/page.tsx` | Bird League shirts, G-rated. Shirts are hand-picked in `lib/merch.ts`. Sizes, prices and stock are read live from the shop in the browser, and Check out opens Shopify's checkout, never a store page (`lib/merch-shop.ts`). |
+| `/daily` | `app/daily/page.tsx` | The daily bird puzzle. Runs in the browser with no account and no server. Rules: `lib/daily.ts`. Birds, close-ups and the day-by-day list: `lib/daily-birds.ts`. After changing either, run `npm run test:daily`. |
 | `/d/[code]` | `app/d/[code]/page.tsx` | Duel invite landing page. Reads the challenge from Supabase and renders who is challenging you. |
 | `/.well-known/apple-app-site-association` | `app/.well-known/apple-app-site-association/route.ts` | Apple App Site Association. Makes `/d/*` open the iOS app directly. |
 
@@ -54,7 +55,7 @@ to DNS only. `vercel.json` stops Vercel from building new commits.
 
 How a request is answered (`cloudflare/worker.ts`):
 
-1. Pages finished at build time (`/`, `/merch`, `/privacy`, `/support`, `/terms`,
+1. Pages finished at build time (`/`, `/daily`, `/merch`, `/privacy`, `/support`, `/terms`,
    `/pecking-order`) are plain files. `scripts/cloudflare-assets.mjs` puts them there.
 2. The Apple association file is answered by the Worker itself.
 3. Everything else (duel, league and clan links, preview pictures, `/export`,

@@ -12,6 +12,7 @@
     "cf:deploy": "wrangler deploy",
     "start": "next start",
     "lint": "eslint",
+    "test:daily": "node scripts/test-daily.mjs",
     "test:export": "node scripts/test-ebird-export-files.mjs"
   },
   "dependencies": {

@@ -8,7 +8,7 @@ import styles from './merch.module.css';
 // Every shirt comes from the hand-picked list in lib/merch.ts. People pick sizes here and go straight to Shopify's
 // checkout, never through a store page (lib/merch-shop.ts).
 
-const description = 'Bird shirts from Bird League: owls, northern shovelers, crows and pigeons. Printed to order in the US.';
+const description = 'Bird shirts from Bird League: owls, northern shovelers and ornithology. Printed to order in the US.';
 
 export const metadata: Metadata = {
   title: 'Bird shirts | Bird League',

@@ -12,7 +12,8 @@
     "cf:deploy": "wrangler deploy",
     "start": "next start",
     "lint": "eslint",
-    "test:export": "node scripts/test-ebird-export-files.mjs"
+    "test:export": "node scripts/test-ebird-export-files.mjs",
+    "test:firstbird": "node scripts/test-first-bird.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.116.0",

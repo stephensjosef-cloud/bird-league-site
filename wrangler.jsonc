@@ -10,10 +10,20 @@
   "routes": [{ "pattern": "birdleague.app/*", "zone_name": "birdleague.app" }],
   "workers_dev": true, // the test address
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
-  "durable_objects": { "bindings": [{ "name": "SITE", "class_name": "SiteServer" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["SiteServer"] }],
+  "durable_objects": {
+    "bindings": [
+      { "name": "SITE", "class_name": "SiteServer" },
+      { "name": "FIRST_BIRD_COUNT", "class_name": "FirstBird" } // the count behind /firstbird
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["SiteServer"] },
+    { "tag": "v2", "new_sqlite_classes": ["FirstBird"] }
+  ],
   // SUPABASE_URL, SUPABASE_ANON_KEY and APPLE_TEAM_ID are set in the Cloudflare
   // dashboard. This line stops a deploy from wiping them.
   "keep_vars": true,
-  "observability": { "enabled": true }
+  // Errors are logged. Requests are not, because each one's log carries the
+  // visitor's IP address and /firstbird says nothing about them is kept.
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } }
 }

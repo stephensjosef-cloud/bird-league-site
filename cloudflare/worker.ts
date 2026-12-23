@@ -2,7 +2,7 @@
 //
 // Cloudflare looks for a ready-made file first (.open-next/assets), and this
 // Worker only runs when there is none. The home page, /merch, /privacy,
-// /support, /terms and /pecking-order are ready-made (scripts/cloudflare-assets.mjs),
+// /support, /terms, /pecking-order and /firstbird are ready-made (scripts/cloudflare-assets.mjs),
 // so they never reach this code and cannot be slowed or stopped by it.
 //
 // What does reach it: duel, league and clan links, their preview pictures,
@@ -17,8 +17,11 @@ import { DurableObject } from 'cloudflare:workers';
 // has to be able to read it for invite links to open the app, so it gets the
 // shortest path there is. Same code as the Next.js route.
 import { GET as appleAppSiteAssociation } from '../app/.well-known/apple-app-site-association/route';
+import { firstBirdAnswer, type FirstBirdEnv } from './first-bird';
 
-interface Env {
+export { FirstBird } from './first-bird';
+
+interface Env extends FirstBirdEnv {
   SITE: DurableObjectNamespace<SiteServer>;
 }
 
@@ -54,6 +57,9 @@ async function answerFor(request: Request, env: Env): Promise<Response> {
     return appleAppSiteAssociation();
   }
 
+  // The count behind /firstbird. It has its own storage and never waits on the site's server.
+  if (pathname === '/api/first-bird') return firstBirdAnswer(request, env);
+
   // Phones like to capitalise a typed address: /Join/CODE goes to /join/CODE.
   const page = pathname.split('/')[1];
   if (page !== page.toLowerCase()) {
@@ -66,8 +72,10 @@ async function answerFor(request: Request, env: Env): Promise<Response> {
 
 const worker: ExportedHandler<Env> = {
   async fetch(request, env) {
-    const { hostname } = new URL(request.url);
+    const { hostname, pathname } = new URL(request.url);
     const response = await answerFor(request, env);
+    // Request logs are off (wrangler.jsonc), so a failing page says so itself, without the visitor's address.
+    if (response.status >= 500) console.error(`${response.status} ${request.method} ${pathname}`);
     const answer = new Response(response.body, response);
     answer.headers.set('Strict-Transport-Security', 'max-age=63072000');
     // The test address stays out of search results.

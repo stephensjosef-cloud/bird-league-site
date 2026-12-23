@@ -580,6 +580,36 @@ export default function BirdLeagueLanding() {
         </div>
       </section>
 
+      {/* The daily bird puzzle */}
+      <section style={{ padding: '36px 20px 0', background: PAPER }}>
+        <Link
+          href="/daily"
+          className="conservation-card"
+          style={{
+            ...card,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 18,
+            maxWidth: 560,
+            margin: '0 auto',
+            padding: 14,
+          }}
+        >
+          <Image
+            src="/landing/daily-bird.jpg"
+            alt=""
+            width={480}
+            height={480}
+            style={{ width: 'clamp(112px,32vw,150px)', height: 'auto', flex: 'none', borderRadius: 12 }}
+          />
+          <span style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <span style={{ ...cardTitle, lineHeight: 1.2 }}>Which bird is this?</span>
+            <span style={{ ...cardBody, lineHeight: 1.45 }}>One painted bird a day. Name it from a close-up.</span>
+            <span style={{ fontSize: 15, fontWeight: 700, color: CORAL_BUTTON }}>Play today’s bird</span>
+          </span>
+        </Link>
+      </section>
+
       {/* What a bird is worth */}
       <section style={{ padding: 'clamp(64px,10vw,110px) 24px', background: PAPER }}>
         <div

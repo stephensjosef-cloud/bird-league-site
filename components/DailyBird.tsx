@@ -45,21 +45,31 @@ function writeHistory(history: History) {
 }
 
 /** The painting, zoomed to `box`. The stylesheet glides it there from wherever it was. */
-function Picture({ src, box, closeUp, whole, label }: { src: string; box: Box; closeUp: Box; whole: boolean; label: string }) {
+type Load = 'loading' | 'ready' | 'failed';
+
+function Picture(props: {
+  src: string;
+  box: Box;
+  closeUp: Box;
+  whole: boolean;
+  label: string;
+  state: Load;
+  onLoad: (state: Load) => void;
+}) {
+  const { src, box, closeUp, whole, label, state, onLoad } = props;
   const img = useRef<HTMLImageElement>(null);
-  const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
 
   // decode() settles once the painting can be drawn, so it never appears half loaded.
   useEffect(() => {
     let gone = false;
     img.current?.decode().then(
-      () => !gone && setState('ready'),
-      () => !gone && setState('failed'),
+      () => !gone && onLoad('ready'),
+      () => !gone && onLoad('failed'),
     );
     return () => {
       gone = true;
     };
-  }, [src]);
+  }, [src, onLoad]);
 
   const place = `scale(${1 / box.w}) translate(${-box.x * 100}%, ${-box.y * 100}%)`;
   return (
@@ -67,13 +77,12 @@ function Picture({ src, box, closeUp, whole, label }: { src: string; box: Box; c
       {/* The files in public/daily are already the size this shows. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img ref={img} src={src} alt="" draggable={false} data-state={state} style={{ transform: place }} />
-      {whole && (
+      {whole && state === 'ready' && (
         <span
           className={styles.first}
           style={{ left: `${closeUp.x * 100}%`, top: `${closeUp.y * 100}%`, width: `${closeUp.w * 100}%` }}
         />
       )}
-      {state === 'failed' && <p>The painting didn’t load. Check your connection, then reload the page.</p>}
     </div>
   );
 }
@@ -109,11 +118,12 @@ function Game({ n, history, onLooks }: { n: number; history: History; onLooks: (
   const days = streak(history, n);
 
   const [sent, setSent] = useState<'copied' | 'by-hand' | null>(null);
+  const [load, setLoad] = useState<Load>('loading');
   const answer = useRef<HTMLHeadingElement>(null);
 
   const lastTap = useRef(-DOUBLE_TAP_MS);
   const take = (guess: string, at: number) => {
-    if (at - lastTap.current < DOUBLE_TAP_MS) return;
+    if (looks.includes(guess) || at - lastTap.current < DOUBLE_TAP_MS) return;
     lastTap.current = at;
     const next = [...looks, guess];
     onLooks(next);
@@ -122,7 +132,9 @@ function Game({ n, history, onLooks }: { n: number; history: History; onLooks: (
   };
 
   const text = shareText(n, looks, points);
-  const send = async () => {
+  const send = async (at: number) => {
+    // The second half of a double tap on the right name can land on this button.
+    if (at - lastTap.current < DOUBLE_TAP_MS) return;
     if (navigator.share) {
       try {
         await navigator.share({ text });
@@ -147,7 +159,17 @@ function Game({ n, history, onLooks }: { n: number; history: History; onLooks: (
         closeUp={bird.closeUp}
         whole={done}
         label={done ? bird.name : `Look ${look + 1} of ${POINTS.length}. It starts on ${bird.seen}.`}
+        state={load}
+        onLoad={setLoad}
       />
+      {load === 'failed' && (
+        <p className={styles.failed} role="alert">
+          The painting didn’t load. Check your connection.{' '}
+          <button type="button" onClick={() => location.reload()}>
+            Try again
+          </button>
+        </p>
+      )}
 
       <ol className={styles.points} aria-label="Points for each look">
         {POINTS.map((p, i) => {
@@ -171,10 +193,13 @@ function Game({ n, history, onLooks }: { n: number; history: History; onLooks: (
           </p>
           <p>The box shows your first look: {bird.mark}</p>
           {days > 1 && <p>You’ve played {days} days in a row.</p>}
-          <button type="button" className={styles.send} onClick={send}>
+          <button type="button" className={styles.send} onClick={(e) => send(e.timeStamp)}>
             Send your score to a friend
           </button>
-          <p role="status">{sent === 'copied' && 'Copied. Paste it in a text.'}</p>
+          <p role="status">
+            {sent === 'copied' && 'Copied. Paste it in a text.'}
+            {sent === 'by-hand' && 'Copy this into a text:'}
+          </p>
           {sent === 'by-hand' && <p className={styles.byHand}>{text}</p>}
           <p className={styles.next}>There’s a new bird tomorrow.</p>
           <Collection history={history} />
@@ -183,13 +208,21 @@ function Game({ n, history, onLooks }: { n: number; history: History; onLooks: (
       ) : (
         <>
           <p className={styles.say} role="status">
-            {looks.length === 0
-              ? 'Tap its name. Each miss is worth less.'
-              : `Not ${/^[AEIOU]/.test(missed ?? '') ? 'an' : 'a'} ${missed}. Worth ${POINTS[look]} now.`}
+            {load === 'loading' && 'Loading the painting.'}
+            {load === 'ready' &&
+              (looks.length === 0
+                ? 'Tap its name. Each miss is worth less.'
+                : `Not ${/^[AEIOU]/.test(missed ?? '') ? 'an' : 'a'} ${missed}. Worth ${POINTS[look]} now.`)}
           </p>
           <div className={styles.names}>
             {choices(n).map((b) => (
-              <button key={b.id} type="button" disabled={looks.includes(b.id)} onClick={(e) => take(b.id, e.timeStamp)}>
+              <button
+                key={b.id}
+                type="button"
+                disabled={load !== 'ready'}
+                aria-disabled={looks.includes(b.id) || undefined}
+                onClick={(e) => take(b.id, e.timeStamp)}
+              >
                 {b.name}
               </button>
             ))}
@@ -206,6 +239,7 @@ export default function DailyBird({ day }: { day?: number }) {
   const [state, setState] = useState<{ n: number; history: History } | null>(null);
 
   useEffect(() => {
+    let midnight = 0;
     const load = () => {
       const n = day ?? puzzleNumber(new Date());
       // A tab left open overnight moves on to the new bird. On the same day it takes in
@@ -215,11 +249,18 @@ export default function DailyBird({ day }: { day?: number }) {
         const behind = s?.n === n && (saved[n]?.length ?? 0) < (s.history[n]?.length ?? 0);
         return behind ? s : { n, history: saved };
       });
+      const now = new Date();
+      const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      window.clearTimeout(midnight);
+      midnight = window.setTimeout(load, tomorrow.getTime() - now.getTime() + 1000);
     };
     load();
     document.addEventListener('visibilitychange', load);
+    window.addEventListener('focus', load);
     window.addEventListener('storage', load);
     return () => {
+      window.clearTimeout(midnight);
+      window.removeEventListener('focus', load);
       document.removeEventListener('visibilitychange', load);
       window.removeEventListener('storage', load);
     };

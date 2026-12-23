@@ -51,13 +51,13 @@ export const BIRDS: DailyBird[] = [
   {
     id: 'kestrel', name: 'American Kestrel', like: 'raptor brown orange', shows: 'black-white brown',
     closeUp: { x: 0.175, y: 0.635, w: 0.170 },
-    mark: 'the underside of its long, pointed wing.',
+    mark: 'its long, pointed wing, spread open.',
     seen: 'a dark feather edge with white spots',
   },
   {
     id: 'painted-bunting', name: 'Painted Bunting', like: 'red blue green songbird', shows: 'brown',
-    closeUp: { x: 0.590, y: 0.430, w: 0.160 },
-    mark: 'its raised wing, the plainest part of him.',
+    closeUp: { x: 0.615, y: 0.435, w: 0.140 },
+    mark: 'a male’s raised wing, his plainest part.',
     seen: 'brown wing feathers, fanned up',
   },
   {
@@ -75,7 +75,7 @@ export const BIRDS: DailyBird[] = [
   {
     id: 'stilt', name: 'Black-necked Stilt', like: 'water black-white wader', shows: 'black black-white',
     closeUp: { x: 0.630, y: 0.030, w: 0.220 },
-    mark: 'the tips of its long black wings.',
+    mark: 'its long black wings, folded past its tail.',
     seen: 'long black feathers, narrowing to a point',
   },
   {
@@ -141,7 +141,7 @@ export const BIRDS: DailyBird[] = [
   {
     id: 'bluebird', name: 'Eastern Bluebird', like: 'blue orange songbird', shows: 'songbird',
     closeUp: { x: 0.520, y: 0.450, w: 0.160 },
-    mark: 'its small foot, tucked under in flight.',
+    mark: 'its small foot, hanging down in flight.',
     seen: 'a small foot with thin, curved claws',
   },
   {
@@ -158,7 +158,7 @@ export const BIRDS: DailyBird[] = [
   },
   {
     id: 'flicker', name: 'Northern Flicker', like: 'woodpecker yellow brown', shows: 'brown black-white',
-    closeUp: { x: 0.450, y: 0.560, w: 0.160 },
+    closeUp: { x: 0.500, y: 0.560, w: 0.120 },
     mark: 'the black spots on its belly.',
     seen: 'black spots on a pale belly',
   },
@@ -219,7 +219,7 @@ export const BIRDS: DailyBird[] = [
   {
     id: 'scarlet-tanager', name: 'Scarlet Tanager', like: 'red black songbird', shows: 'black black-white',
     closeUp: { x: 0.070, y: 0.110, w: 0.200 },
-    mark: 'a male’s black tail. The rest of him is mostly red.',
+    mark: 'a male’s black tail. His wings are black too, and his body is red.',
     seen: 'a fan of black feathers',
   },
   {

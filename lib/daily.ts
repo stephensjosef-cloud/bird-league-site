@@ -48,15 +48,18 @@ function mix(n: number, word: string): number {
 
 const KINDS = ['owl', 'raptor', 'woodpecker', 'corvid', 'duck', 'wader', 'puffin', 'ground'];
 
-/** The names to pick from: the answer, five birds most like it and three others, in A to Z order. */
+/** The names to pick from: the answer, seven birds it could pass for and one other, in A to Z order. */
 export function choices(n: number): DailyBird[] {
   const answer = puzzle(n);
   const traits = answer.like.split(' ');
-  // Being the same kind of bird counts for more than sharing a colour.
+  const shows = answer.shows.split(' ');
+  // Being the same kind of bird, or matching what the close-up shows, counts for more than anything else in common.
   const shared = (b: DailyBird) =>
-    b.like.split(' ').reduce((sum, t) => sum + (traits.includes(t) ? (KINDS.includes(t) ? 3 : 1) : 0), 0);
+    b.like
+      .split(' ')
+      .reduce((sum, t) => sum + (shows.includes(t) ? 3 : 0) + (traits.includes(t) ? (KINDS.includes(t) ? 5 : 1) : 0), 0);
   const others = BIRDS.filter((b) => b !== answer && !tooAlike(b, answer)).sort((a, b) => mix(n, a.id) - mix(n, b.id));
-  const like = [...others].sort((a, b) => shared(b) - shared(a)).slice(0, 5);
+  const like = [...others].sort((a, b) => shared(b) - shared(a)).slice(0, 7);
   const rest = others.filter((b) => !like.includes(b)).slice(0, NAMES - 1 - like.length);
   return [answer, ...like, ...rest].sort((a, b) => a.name.localeCompare(b.name, 'en'));
 }

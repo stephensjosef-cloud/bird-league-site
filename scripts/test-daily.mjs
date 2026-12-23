@@ -34,6 +34,13 @@ for (const kind of ['owl', 'woodpecker', 'corvid', 'duck', 'wader', 'puffin']) {
   });
 }
 
+// The color can't settle it: at least four of the nine names fit what the close-up shows.
+BIRDS.forEach((b, i) => {
+  const shows = b.shows.split(' ');
+  const fit = choices(i + 1).filter((c) => c === b || c.like.split(' ').some((t) => shows.includes(t)));
+  assert.ok(fit.length >= 4, `${b.id}: ${fit.map((c) => c.id)}`);
+});
+
 // The date: the player's own calendar, day 1 on Jan 1 2027 and never less, and no skip when the clocks change.
 assert.equal(puzzleNumber(new Date(2026, 11, 25)), 1);
 assert.equal(puzzleNumber(new Date(2027, 0, 1, 0, 0)), 1);

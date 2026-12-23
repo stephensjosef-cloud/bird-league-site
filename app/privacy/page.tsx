@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy Policy" meta="Last updated: November 29, 2026" footer={<>
+    <LegalPage title="Privacy Policy" meta="Last updated: December 23, 2026" footer={<>
       <p style={{ margin: '0 0 8px' }}>
         This policy is also shown in the Bird League app during signup.
       </p>
@@ -67,6 +67,17 @@ export default function PrivacyPage() {
         placement uses All Flyways. We work it out again at the start of each season. Only the
         flyway is used to choose your league. Your league&apos;s name shows its flyway, but
         other players never see where you are.
+      </p>
+      <p style={s.p}>
+        Crews and Dares: When crews and Dares are available to you, you can choose to play in a
+        crew, or we may put you in one if you are in no Open League and have not chosen how to
+        play. You can change that in Settings &gt; How I play. We match crew partners once a week.
+        Your partner sees your display name, avatar and clan, and how many points each of you has
+        put toward your shared weekly goal. If you are Open to Dares, another birder in your
+        flyway may see your display name in a one-week Dare. Joining an Open League with Play now
+        turns Open to Dares on unless you have already said no, and you can turn it off in
+        Settings &gt; How I play. Neither one shows where you are or which birds you logged. Only
+        players who are 18 or older with a public profile are matched or dared.
       </p>
       <p style={s.p}>
         Rarity Alerts: When you log a bird with a photo and it is rare where you saw it, players

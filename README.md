@@ -12,7 +12,7 @@ Cloudflare Workers since 2026-12-22 (see Hosting on Cloudflare).
 | `/support` | `app/support/page.tsx` | Support page. **App Store support URL.** Same requirement. |
 | `/terms` | `app/terms/page.tsx` | Terms of service. The app renders this text in full during signup; this route is the public copy. |
 | `/merch` | `app/merch/page.tsx` | Bird League shirts, G-rated. Shirts are hand-picked in `lib/merch.ts`. Sizes, prices and stock are read live from the shop in the browser, and Check out opens Shopify's checkout, never a store page (`lib/merch-shop.ts`). |
-| `/daily` | `app/daily/page.tsx` | The daily bird puzzle. Runs in the browser with no account and no server. Rules: `lib/daily.ts`. Birds, close-ups and the day-by-day list: `lib/daily-birds.ts`. After changing either, run `npm run test:daily`. |
+| `/daily` | `app/daily/page.tsx` | The daily bird puzzle. Runs in the browser with no account and no server. Rules: `lib/daily.ts`. Birds, close-ups and their order: `lib/daily-birds.ts`. Paintings (Audubon, out of copyright): `public/daily`. After changing either, run `npm run test:daily`. |
 | `/d/[code]` | `app/d/[code]/page.tsx` | Duel invite landing page. Reads the challenge from Supabase and renders who is challenging you. |
 | `/.well-known/apple-app-site-association` | `app/.well-known/apple-app-site-association/route.ts` | Apple App Site Association. Makes `/d/*` open the iOS app directly. |
 

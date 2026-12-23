@@ -4,7 +4,7 @@
 .brand { display: inline-flex; align-items: center; gap: 10px; height: 48px; color: #1a1a2e; font-size: 18px; font-weight: 800; letter-spacing: -0.4px; }
 .logo { height: 34px; width: auto; }
 .main { flex: 1; padding: 10px 16px 40px; }
-.title { margin: 0 0 8px; font-size: 24px; font-weight: 800; letter-spacing: -0.5px; line-height: 1.1; text-align: center; }
+.title { margin: 0 0 8px; font-size: 24px; font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif; font-weight: 700; letter-spacing: -0.3px; line-height: 1.1; text-align: center; }
 .brand:focus-visible { outline: 3px solid #e8632a; outline-offset: 2px; }
 .footer { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 24px; padding: 20px; border-top: 1px solid rgba(44, 74, 124, 0.09); font-size: 14px; font-weight: 600; }
 .footer a { padding: 6px 0; color: #5b6270; }

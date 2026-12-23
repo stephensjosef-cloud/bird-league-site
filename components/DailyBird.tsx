@@ -1,17 +1,18 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ART_BOX, BIRDS } from '@/lib/daily-birds';
+import { BIRDS, type Box } from '@/lib/daily-birds';
 import {
+  choices,
+  found,
   lookBox,
+  painting,
   POINTS,
   puzzle,
   puzzleNumber,
   result,
   shareText,
-  SKIP,
   streak,
-  type Box,
   type History,
   type Looks,
 } from '@/lib/daily';
@@ -22,8 +23,7 @@ import styles from './DailyBird.module.css';
 // It runs entirely in the browser: no account, and nothing is sent anywhere.
 // Past days stay on this device, so a reload can't undo a guess.
 
-const STORE = 'bl-daily';
-const ZOOM_MS = 600;
+const STORE = 'bl-daily-bird';
 /** A second tap this soon is a double tap, not another guess. */
 const DOUBLE_TAP_MS = 500;
 
@@ -44,49 +44,63 @@ function writeHistory(history: History) {
   }
 }
 
-const viewBox = (b: Box) => `${b.x} ${b.y} ${b.w} ${b.h}`;
+/** The painting, zoomed to `box`. The stylesheet glides it there from wherever it was. */
+function Picture({ src, box, closeUp, whole, label }: { src: string; box: Box; closeUp: Box; whole: boolean; label: string }) {
+  const img = useRef<HTMLImageElement>(null);
+  const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
 
-/** The drawing, zoomed to `box`. It glides there from wherever it was. */
-function Picture({ art, box, label }: { art: string; box: Box; label: string }) {
-  const svg = useRef<SVGSVGElement>(null);
-  const shown = useRef(box);
-  const { x, y, w, h } = box;
-
+  // decode() settles once the painting can be drawn, so it never appears half loaded.
   useEffect(() => {
-    const from = shown.current;
-    const to = { x, y, w, h };
-    const still = from.w === w || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let frame = 0;
-    let start = 0;
-    const step = (now: number) => {
-      start ||= now;
-      const p = still ? 1 : Math.min((now - start) / ZOOM_MS, 1);
-      const e = 1 - (1 - p) ** 3;
-      const mix = (a: number, b: number) => a + (b - a) * e;
-      shown.current = { x: mix(from.x, to.x), y: mix(from.y, to.y), w: mix(from.w, to.w), h: mix(from.h, to.h) };
-      svg.current?.setAttribute('viewBox', viewBox(shown.current));
-      if (p < 1) frame = requestAnimationFrame(step);
+    let gone = false;
+    img.current?.decode().then(
+      () => !gone && setState('ready'),
+      () => !gone && setState('failed'),
+    );
+    return () => {
+      gone = true;
     };
-    frame = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(frame);
-  }, [x, y, w, h]);
+  }, [src]);
 
-  // The viewBox below is only the first one; the effect moves it from there.
-  const [first] = useState(() => viewBox(box));
+  const place = `scale(${1 / box.w}) translate(${-box.x * 100}%, ${-box.y * 100}%)`;
   return (
-    <svg
-      ref={svg}
-      className={styles.picture}
-      viewBox={first}
-      role="img"
-      aria-label={label}
-      dangerouslySetInnerHTML={{ __html: art }}
-    />
+    <div className={whole ? `${styles.picture} ${styles.whole}` : styles.picture} role="img" aria-label={label}>
+      {/* The files in public/daily are already the size this shows. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img ref={img} src={src} alt="" draggable={false} data-state={state} style={{ transform: place }} />
+      {whole && (
+        <span
+          className={styles.first}
+          style={{ left: `${closeUp.x * 100}%`, top: `${closeUp.y * 100}%`, width: `${closeUp.w * 100}%` }}
+        />
+      )}
+      {state === 'failed' && <p>The painting didn’t load. Check your connection, then reload the page.</p>}
+    </div>
+  );
+}
+
+/** The paintings of every bird named on this device. */
+function Collection({ history }: { history: History }) {
+  const days = found(history);
+  if (days.length === 0) return null;
+  return (
+    <section className={styles.found}>
+      <h3>
+        Birds you’ve named: {days.length} of {BIRDS.length}
+      </h3>
+      <ul>
+        {days.map((d) => (
+          <li key={d}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={painting(d, true)} alt={puzzle(d).name} width={180} height={180} loading="lazy" />
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
 function Game({ n, history, onLooks }: { n: number; history: History; onLooks: (looks: Looks) => void }) {
-  const { bird, closeUp } = puzzle(n);
+  const bird = puzzle(n);
   const looks = history[n] ?? [];
   const { won, done, points } = result(looks, bird.id);
   const look = done ? POINTS.length - 1 : looks.length;
@@ -128,9 +142,11 @@ function Game({ n, history, onLooks }: { n: number; history: History; onLooks: (
   return (
     <div className={styles.game}>
       <Picture
-        art={bird.art}
-        box={lookBox(closeUp, look)}
-        label={done ? bird.name : `Look ${look + 1} of ${POINTS.length}. It starts on ${closeUp.seen}.`}
+        src={painting(n)}
+        box={lookBox(bird.closeUp, look)}
+        closeUp={bird.closeUp}
+        whole={done}
+        label={done ? bird.name : `Look ${look + 1} of ${POINTS.length}. It starts on ${bird.seen}.`}
       />
 
       <ol className={styles.points} aria-label="Points for each look">
@@ -153,7 +169,7 @@ function Game({ n, history, onLooks }: { n: number; history: History; onLooks: (
           <p className={styles.score}>
             {won ? `${points} points, on look ${looks.length} of ${POINTS.length}` : 'You missed it. 0 points today'}
           </p>
-          <p>The first look was {closeUp.mark}</p>
+          <p>The box shows your first look: {bird.mark}</p>
           {days > 1 && <p>You’ve played {days} days in a row.</p>}
           <button type="button" className={styles.send} onClick={send}>
             Send your score to a friend
@@ -161,28 +177,23 @@ function Game({ n, history, onLooks }: { n: number; history: History; onLooks: (
           <p role="status">{sent === 'copied' && 'Copied. Paste it in a text.'}</p>
           {sent === 'by-hand' && <p className={styles.byHand}>{text}</p>}
           <p className={styles.next}>There’s a new bird tomorrow.</p>
+          <Collection history={history} />
+          <p className={styles.credit}>Painted by John James Audubon for The Birds of America.</p>
         </div>
       ) : (
         <>
           <p className={styles.say} role="status">
             {looks.length === 0
               ? 'Tap its name. Each miss is worth less.'
-              : last === SKIP
-                ? `Worth ${POINTS[look]} now.`
-                : `Not ${/^[AEIOU]/.test(missed ?? '') ? 'an' : 'a'} ${missed}. Worth ${POINTS[look]} now.`}
+              : `Not ${/^[AEIOU]/.test(missed ?? '') ? 'an' : 'a'} ${missed}. Worth ${POINTS[look]} now.`}
           </p>
           <div className={styles.names}>
-            {BIRDS.map((b) => (
+            {choices(n).map((b) => (
               <button key={b.id} type="button" disabled={looks.includes(b.id)} onClick={(e) => take(b.id, e.timeStamp)}>
                 {b.name}
               </button>
             ))}
           </div>
-          {look < POINTS.length - 1 && (
-            <button type="button" className={styles.zoom} onClick={(e) => take(SKIP, e.timeStamp)}>
-              Zoom out without guessing
-            </button>
-          )}
         </>
       )}
     </div>
@@ -197,15 +208,24 @@ export default function DailyBird({ day }: { day?: number }) {
   useEffect(() => {
     const load = () => {
       const n = day ?? puzzleNumber(new Date());
-      // A tab left open overnight moves on to the new bird; the same day is left alone.
-      setState((s) => (s?.n === n ? s : { n, history: readHistory() }));
+      // A tab left open overnight moves on to the new bird. On the same day it takes in
+      // guesses made in another tab, but never drops its own if storage is off.
+      setState((s) => {
+        const saved = readHistory();
+        const behind = s?.n === n && (saved[n]?.length ?? 0) < (s.history[n]?.length ?? 0);
+        return behind ? s : { n, history: saved };
+      });
     };
     load();
     document.addEventListener('visibilitychange', load);
-    return () => document.removeEventListener('visibilitychange', load);
+    window.addEventListener('storage', load);
+    return () => {
+      document.removeEventListener('visibilitychange', load);
+      window.removeEventListener('storage', load);
+    };
   }, [day]);
 
-  if (!state) return <div className={styles.game} style={{ aspectRatio: ART_BOX.w / ART_BOX.h }} />;
+  if (!state) return <div className={styles.game}><div className={styles.picture} /></div>;
 
   const save = (looks: Looks) => {
     const history = { ...state.history, [state.n]: looks };

@@ -69,9 +69,9 @@ export const BIRDS: Bird[] = [
   },
   {
     id: 'mallard', name: 'Mallard', like: 'water duck green', shows: 'brown',
-    closeUp: { x: 0.355, y: 0.535, w: 0.190 },
-    mark: 'the mottled brown female in front. Only the male has a green head.',
-    seen: 'mottled brown feathers',
+    closeUp: { x: 0.690, y: 0.535, w: 0.120 },
+    mark: 'the male’s back and side, brown above gray.',
+    seen: 'fine brown and gray feathers',
   },
   {
     id: 'waxwing', name: 'Cedar Waxwing', like: 'brown yellow crest songbird', shows: 'brown blue',
@@ -188,10 +188,10 @@ export const BIRDS: Bird[] = [
     seen: 'dark feather tips with small white spots',
   },
   {
-    id: 'robin', name: 'American Robin', like: 'orange brown songbird', shows: 'brown',
-    closeUp: { x: 0.648, y: 0.521, w: 0.155 },
-    mark: 'a young one’s spotted chest. Grown-ups have a plain orange breast.',
-    seen: 'dark spots on a tan chest',
+    id: 'robin', name: 'American Robin', like: 'orange brown songbird', shows: 'black black-white',
+    closeUp: { x: 0.030, y: 0.245, w: 0.170 },
+    mark: 'a grown-up’s tail. The spotted bird is a young robin.',
+    seen: 'dark tail feathers, spread out',
   },
   {
     id: 'flamingo', name: 'American Flamingo', like: 'water wader pink red', shows: 'red black',
@@ -212,10 +212,10 @@ export const BIRDS: Bird[] = [
     seen: 'a dark foot wrapped around a branch',
   },
   {
-    id: 'wood-duck', name: 'Wood Duck', like: 'water duck brown green', shows: 'brown',
-    closeUp: { x: 0.620, y: 0.410, w: 0.160 },
-    mark: 'the speckled breast of the female. The male is the colorful one.',
-    seen: 'brown speckles on a pale breast',
+    id: 'wood-duck', name: 'Wood Duck', like: 'water duck brown green', shows: 'raptor yellow',
+    closeUp: { x: 0.290, y: 0.530, w: 0.150 },
+    mark: 'the male’s foot. Wood Ducks have strong claws and perch in trees.',
+    seen: 'a yellow foot on a branch',
   },
   {
     id: 'chickadee', name: 'Black-capped Chickadee', like: 'black-white songbird', shows: 'black-white',

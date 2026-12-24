@@ -13,6 +13,7 @@ Cloudflare Workers since 2026-12-22 (see Hosting on Cloudflare).
 | `/terms` | `app/terms/page.tsx` | Terms of service. The app renders this text in full during signup; this route is the public copy. |
 | `/merch` | `app/merch/page.tsx` | Bird League shirts, G-rated. Shirts, their pictures and the size chart are hand-picked in `lib/merch.ts`. Sizes, prices, stock and US shipping are read live from the shop in the browser, and Check out opens Shopify's checkout, never a store page (`lib/merch-shop.ts`). The picture a shared link shows is `app/merch/opengraph-image.jpg`: remake it when the shirts change. `/shirts`, `/shirt`, `/shop` and `/store` lead here (`scripts/cloudflare-assets.mjs`). |
 | `/guess` | `app/guess/page.tsx` | Guess the bird: name painted birds from close-ups, one after another. Runs in the browser with no account and no server. Rules: `lib/guess.ts`. Birds, close-ups and their order: `lib/guess-birds.ts`. Paintings (Audubon, out of copyright): `public/guess`. After changing any of them, run `npm run test:guess`. `/daily`, its first address, redirects here (`scripts/cloudflare-assets.mjs`). |
+| `/race` | `app/race/page.tsx` | Name ten birds from the guessing game, fastest time wins. The page is `components/Race.tsx`, its rules are `lib/race.ts`, and the leaderboard is `cloudflare/race.ts`. See The race leaderboard. |
 | `/firstbird` | `app/firstbird/page.tsx` -> `components/FirstBird.tsx` | First Bird of 2027: anyone adds the first bird they saw or heard, and its county lights up on a map. Opens and closes by itself (January 1 to 7). See The First Bird count. |
 | `/d/[code]` | `app/d/[code]/page.tsx` | Duel invite landing page. Reads the challenge from Supabase and renders who is challenging you. |
 | `/.well-known/apple-app-site-association` | `app/.well-known/apple-app-site-association/route.ts` | Apple App Site Association. Makes `/d/*` open the iOS app directly. |
@@ -61,6 +62,24 @@ line, but keep the `FirstBird` class, its binding and the `v2` migration in
 it can't roll back to a version from before `v2`. That is why the counter goes online
 in a push of its own, before the page.
 
+## The race leaderboard
+
+`/race` talks to `/api/race`, answered by `cloudflare/race.ts` from a Durable Object of
+its own. It deals the birds, starts the clock and works out the time from the taps. It
+keeps three letters, the best time and its taps, and a random number the player's browser
+holds. Its header says how to stop races at once (`RACE` = `off`, a runtime variable),
+how to look at the winning race, and how to take out a line.
+
+The launch race ends by itself when January 1, 2027 begins in California (`CLOSES_AT` in
+`lib/race.ts`). The countdown, the prize and the contest rules leave the page then, the
+winner's letters stay, and new times go on a fresh board.
+
+The `workers.dev` test address and localhost use a practice board. `npm run test:race`
+checks the rules, and with a practice address after it, the leaderboard too.
+
+If the page ever comes down, keep the `RaceBoard` class, its binding and the `v3`
+migration in `wrangler.jsonc`, for the reason given under The First Bird count.
+
 ## Hosting on Cloudflare
 
 The same Next.js code, packaged by `@opennextjs/cloudflare` to run on Workers
@@ -78,10 +97,11 @@ to DNS only. `vercel.json` stops Vercel from building new commits.
 
 How a request is answered (`cloudflare/worker.ts`):
 
-1. Pages finished at build time (`/`, `/guess`, `/merch`, `/privacy`, `/support`, `/terms`,
+1. Pages finished at build time (`/`, `/guess`, `/race`, `/merch`, `/privacy`, `/support`, `/terms`,
    `/pecking-order`, `/firstbird`) are plain files. `scripts/cloudflare-assets.mjs` puts them there.
 2. The Apple association file is answered by the Worker itself.
-3. `/api/first-bird` is the First Bird count, in a Durable Object of its own.
+3. `/api/first-bird` is the First Bird count and `/api/race` the race leaderboard, each in a
+   Durable Object of its own.
 4. Everything else (duel, league and clan links, preview pictures, `/export`,
    `/league`) runs the Next.js server inside a Durable Object. The free plan gives
    a plain Worker request 10 ms of processor time, and one preview picture takes

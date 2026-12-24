@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import GuessTheBird from '@/components/GuessTheBird';
+import { RaceCorner } from '@/components/RaceBoard';
 import styles from './guess.module.css';
 
 // birdleague.app/guess: name painted birds from close-ups, as many as you like,
@@ -31,6 +32,7 @@ export default function GuessPage() {
       <main className={styles.main}>
         <h1 className={styles.title}>Which bird is this?</h1>
         <GuessTheBird />
+        <RaceCorner />
       </main>
 
       <footer className={styles.footer}>

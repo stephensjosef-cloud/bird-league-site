@@ -14,7 +14,8 @@
     "lint": "eslint",
     "test:guess": "node scripts/test-guess.mjs",
     "test:export": "node scripts/test-ebird-export-files.mjs",
-    "test:firstbird": "node scripts/test-first-bird.mjs"
+    "test:firstbird": "node scripts/test-first-bird.mjs",
+    "test:race": "node scripts/test-race.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.116.0",

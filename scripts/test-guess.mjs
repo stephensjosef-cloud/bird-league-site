@@ -5,12 +5,13 @@
 
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { BIRDS } from '../lib/guess-birds.ts';
+import { BIRDS, OTHERS } from '../lib/guess-birds.ts';
 import { choices, lookBox, painting, POINTS, progress, result, shareText } from '../lib/guess.ts';
 
 // The list: every bird is there once, with both of its pictures.
-assert.equal(new Set(BIRDS.map((b) => b.id)).size, BIRDS.length);
-assert.equal(new Set(BIRDS.map((b) => b.name)).size, BIRDS.length);
+const ALL = [...BIRDS, ...OTHERS];
+assert.equal(new Set(ALL.map((b) => b.id)).size, ALL.length);
+assert.equal(new Set(ALL.map((b) => b.name)).size, ALL.length);
 BIRDS.forEach((_, i) => {
   for (const small of [false, true]) {
     assert.ok(existsSync(new URL(`../public${painting(i + 1, small)}`, import.meta.url)), painting(i + 1, small));
@@ -34,11 +35,17 @@ for (const kind of ['owl', 'woodpecker', 'corvid', 'duck', 'wader', 'puffin']) {
   });
 }
 
-// The color can't settle it: at least four of the nine names fit what the close-up shows.
+// Nobody can get there by crossing off birds already played: seven of the nine names are still possible.
+BIRDS.forEach((b, i) => {
+  const played = BIRDS.slice(0, i);
+  assert.ok(choices(i + 1).filter((c) => !played.includes(c)).length >= 7, b.id);
+});
+
+// The color can't settle it: at least five of the nine names fit what the close-up shows.
 BIRDS.forEach((b, i) => {
   const shows = b.shows.split(' ');
   const fit = choices(i + 1).filter((c) => c === b || c.like.split(' ').some((t) => shows.includes(t)));
-  assert.ok(fit.length >= 4, `${b.id}: ${fit.map((c) => c.id)}`);
+  assert.ok(fit.length >= 5, `${b.id}: ${fit.map((c) => c.id)}`);
 });
 
 // The looks: each stays on the painting and contains the one before, and the last is all of it.

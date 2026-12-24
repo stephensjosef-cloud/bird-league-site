@@ -1,7 +1,7 @@
 // The rules of the guessing game: which bird is up, what a guess is worth, and
 // the text a player sends. No browser code, so scripts/test-guess.mjs can run it.
 
-import { BIRDS, type Bird, type Box } from './guess-birds.ts';
+import { BIRDS, OTHERS, type Box, type Name } from './guess-birds.ts';
 
 /** How far out each look is, from the close-up (0) to the whole painting (1). */
 const ZOOM = [0, 0.4, 0.64, 0.84, 1];
@@ -32,25 +32,40 @@ function mix(n: number, word: string): number {
 }
 
 const KINDS = ['owl', 'raptor', 'woodpecker', 'corvid', 'duck', 'wader', 'puffin', 'ground'];
+const kind = (b: Name) => KINDS.find((k) => b.like.split(' ').includes(k));
 
-/** The names to pick from: the answer, seven birds it could pass for and one other, in A to Z order. */
-export function choices(n: number): Bird[] {
+/**
+ * The names to pick from: the answer, seven birds it could pass for and one other, in A to Z order.
+ * At most two have been an answer already, so nobody can work it out by crossing those off.
+ */
+export function choices(n: number): Name[] {
   const answer = BIRDS[n - 1];
+  const played: Name[] = BIRDS.slice(0, n - 1);
   const traits = answer.like.split(' ');
   const shows = answer.shows.split(' ');
   // Being the same kind of bird, or matching what the close-up shows, counts for more than anything else in common.
-  const shared = (b: Bird) =>
+  const shared = (b: Name) =>
     b.like
       .split(' ')
       .reduce((sum, t) => sum + (shows.includes(t) ? 3 : 0) + (traits.includes(t) ? (KINDS.includes(t) ? 5 : 1) : 0), 0);
-  const others = BIRDS.filter((b) => b !== answer && !tooAlike(b, answer)).sort((a, b) => mix(n, a.id) - mix(n, b.id));
-  const like = [...others].sort((a, b) => shared(b) - shared(a)).slice(0, 7);
-  const rest = others.filter((b) => !like.includes(b)).slice(0, NAMES - 1 - like.length);
-  return [answer, ...like, ...rest].sort((a, b) => a.name.localeCompare(b.name, 'en'));
+  const others = [...BIRDS, ...OTHERS]
+    .filter((b) => b !== answer && !tooAlike(b, answer))
+    .sort((a, b) => mix(n, a.id) - mix(n, b.id));
+
+  const like: Name[] = [];
+  for (const b of [...others].sort((a, b) => shared(b) - shared(a))) {
+    if (like.length === NAMES - 2) break;
+    if (played.includes(b) && like.filter((l) => played.includes(l)).length === 2) continue;
+    // A page of nothing but owls would be a quiz for experts.
+    if (kind(b) && kind(b) === kind(answer) && like.filter((l) => kind(l) === kind(b)).length === 3) continue;
+    like.push(b);
+  }
+  const other = others.filter((b) => !like.includes(b) && !played.includes(b)).slice(0, 1);
+  return [answer, ...like, ...other].sort((a, b) => a.name.localeCompare(b.name, 'en'));
 }
 
 /** The painted Ruby-throated Hummingbirds hide their throats, so nobody could rule out an Anna's. */
-function tooAlike(a: Bird, b: Bird): boolean {
+function tooAlike(a: Name, b: Name): boolean {
   return a.like.includes('hummingbird') && b.like.includes('hummingbird');
 }
 

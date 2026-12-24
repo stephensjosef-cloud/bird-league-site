@@ -16,11 +16,16 @@
 /** A square part of the painting. All three are fractions of its side; x and y are the top left. */
 export type Box = { x: number; y: number; w: number };
 
-export type Bird = {
+/** A bird that can be offered as a name. */
+export type Name = {
   id: string;
   name: string;
-  /** What it has in common with other birds. Picks the wrong names offered beside it. */
+  /** What it has in common with other birds. Picks the wrong names offered beside an answer. */
   like: string;
+};
+
+/** A bird with a painting, so it can also be the answer. */
+export type Bird = Name & {
   /** What the close-up could be, in the words `like` uses. Never the face, or a color only this bird has. */
   shows: string;
   closeUp: Box;
@@ -184,7 +189,7 @@ export const BIRDS: Bird[] = [
   {
     id: 'robin', name: 'American Robin', like: 'orange brown songbird', shows: 'brown',
     closeUp: { x: 0.645, y: 0.505, w: 0.150 },
-    mark: 'the spotted chest of a young one. Only the grown-ups have the plain orange breast.',
+    mark: 'a young one’s spotted chest. Grown-ups have a plain orange breast.',
     seen: 'dark spots on a tan chest',
   },
   {
@@ -256,7 +261,7 @@ export const BIRDS: Bird[] = [
   {
     id: 'snowy-egret', name: 'Snowy Egret', like: 'water wader white', shows: 'white black-white',
     closeUp: { x: 0.020, y: 0.550, w: 0.180 },
-    mark: 'the long, wispy feathers it grows on its back in the breeding season.',
+    mark: 'the long, wispy back feathers it grows in breeding season.',
     seen: 'long, wispy white feathers',
   },
   {
@@ -331,4 +336,89 @@ export const BIRDS: Bird[] = [
     mark: 'its dark brown wing.',
     seen: 'rows of dark brown feathers',
   },
+];
+
+// Birds that are only ever a wrong name. Without them, someone far into the list
+// could name a bird by crossing off the ones already played. None of them looks
+// so close to a painted bird that the whole painting couldn't tell them apart,
+// which is why there is no raven, long-eared owl or second hummingbird here.
+export const OTHERS: Name[] = [
+  { id: 'barred-owl', name: 'Barred Owl', like: 'owl raptor brown black-white' },
+  { id: 'short-eared-owl', name: 'Short-eared Owl', like: 'owl raptor brown' },
+  { id: 'burrowing-owl', name: 'Burrowing Owl', like: 'owl raptor ground brown' },
+  { id: 'northern-saw-whet-owl', name: 'Northern Saw-whet Owl', like: 'owl raptor brown white' },
+  { id: 'red-tailed-hawk', name: 'Red-tailed Hawk', like: 'raptor brown orange' },
+  { id: 'osprey', name: 'Osprey', like: 'raptor water brown black-white' },
+  { id: 'peregrine-falcon', name: 'Peregrine Falcon', like: 'raptor blue black-white' },
+  { id: 'merlin', name: 'Merlin', like: 'raptor brown blue' },
+  { id: 'golden-eagle', name: 'Golden Eagle', like: 'raptor brown' },
+  { id: 'black-vulture', name: 'Black Vulture', like: 'raptor black' },
+  { id: 'swallow-tailed-kite', name: 'Swallow-tailed Kite', like: 'raptor black-white' },
+  { id: 'downy-woodpecker', name: 'Downy Woodpecker', like: 'woodpecker red black-white' },
+  { id: 'red-bellied-woodpecker', name: 'Red-bellied Woodpecker', like: 'woodpecker red black-white' },
+  { id: 'acorn-woodpecker', name: 'Acorn Woodpecker', like: 'woodpecker red black black-white' },
+  { id: 'yellow-bellied-sapsucker', name: 'Yellow-bellied Sapsucker', like: 'woodpecker red yellow black-white' },
+  { id: 'clarks-nutcracker', name: 'Clark’s Nutcracker', like: 'corvid black-white' },
+  { id: 'canada-jay', name: 'Canada Jay', like: 'corvid black-white' },
+  { id: 'green-jay', name: 'Green Jay', like: 'corvid green blue yellow' },
+  { id: 'california-scrub-jay', name: 'California Scrub-Jay', like: 'corvid blue' },
+  { id: 'northern-pintail', name: 'Northern Pintail', like: 'water duck brown black-white' },
+  { id: 'canvasback', name: 'Canvasback', like: 'water duck red black-white' },
+  { id: 'hooded-merganser', name: 'Hooded Merganser', like: 'water duck crest brown black-white' },
+  { id: 'green-winged-teal', name: 'Green-winged Teal', like: 'water duck green brown' },
+  { id: 'bufflehead', name: 'Bufflehead', like: 'water duck black-white' },
+  { id: 'harlequin-duck', name: 'Harlequin Duck', like: 'water duck blue black-white' },
+  { id: 'ruddy-duck', name: 'Ruddy Duck', like: 'water duck blue brown' },
+  { id: 'snow-goose', name: 'Snow Goose', like: 'water duck white black-white' },
+  { id: 'common-murre', name: 'Common Murre', like: 'water black-white' },
+  { id: 'razorbill', name: 'Razorbill', like: 'water black-white' },
+  { id: 'double-crested-cormorant', name: 'Double-crested Cormorant', like: 'water black' },
+  { id: 'american-white-pelican', name: 'American White Pelican', like: 'water white yellow' },
+  { id: 'northern-gannet', name: 'Northern Gannet', like: 'water white black-white yellow' },
+  { id: 'laughing-gull', name: 'Laughing Gull', like: 'water black-white' },
+  { id: 'green-heron', name: 'Green Heron', like: 'water wader green brown' },
+  { id: 'reddish-egret', name: 'Reddish Egret', like: 'water wader blue orange' },
+  { id: 'american-bittern', name: 'American Bittern', like: 'water wader brown' },
+  { id: 'sandhill-crane', name: 'Sandhill Crane', like: 'water wader red brown' },
+  { id: 'white-ibis', name: 'White Ibis', like: 'water wader white black-white' },
+  { id: 'wood-stork', name: 'Wood Stork', like: 'water wader white black-white' },
+  { id: 'scarlet-ibis', name: 'Scarlet Ibis', like: 'water wader red pink' },
+  { id: 'american-avocet', name: 'American Avocet', like: 'water wader orange black-white' },
+  { id: 'american-oystercatcher', name: 'American Oystercatcher', like: 'water wader orange brown black-white' },
+  { id: 'ruddy-turnstone', name: 'Ruddy Turnstone', like: 'water ground orange black-white' },
+  { id: 'ruffed-grouse', name: 'Ruffed Grouse', like: 'ground brown crest' },
+  { id: 'ring-necked-pheasant', name: 'Ring-necked Pheasant', like: 'ground brown green red' },
+  { id: 'northern-bobwhite', name: 'Northern Bobwhite', like: 'ground brown' },
+  { id: 'greater-roadrunner', name: 'Greater Roadrunner', like: 'ground brown crest' },
+  { id: 'rock-pigeon', name: 'Rock Pigeon', like: 'ground blue black-white' },
+  { id: 'american-redstart', name: 'American Redstart', like: 'black orange songbird' },
+  { id: 'yellow-warbler', name: 'Yellow Warbler', like: 'yellow songbird' },
+  { id: 'yellow-rumped-warbler', name: 'Yellow-rumped Warbler', like: 'yellow black-white songbird' },
+  { id: 'blackburnian-warbler', name: 'Blackburnian Warbler', like: 'orange black-white songbird' },
+  { id: 'common-yellowthroat', name: 'Common Yellowthroat', like: 'yellow brown songbird' },
+  { id: 'house-finch', name: 'House Finch', like: 'red brown songbird' },
+  { id: 'evening-grosbeak', name: 'Evening Grosbeak', like: 'yellow black-white songbird' },
+  { id: 'western-tanager', name: 'Western Tanager', like: 'red yellow black songbird' },
+  { id: 'black-headed-grosbeak', name: 'Black-headed Grosbeak', like: 'orange black-white songbird' },
+  { id: 'eastern-towhee', name: 'Eastern Towhee', like: 'orange brown black-white songbird' },
+  { id: 'eastern-kingbird', name: 'Eastern Kingbird', like: 'black-white songbird' },
+  { id: 'great-crested-flycatcher', name: 'Great Crested Flycatcher', like: 'crest yellow brown songbird' },
+  { id: 'tree-swallow', name: 'Tree Swallow', like: 'blue black-white songbird' },
+  { id: 'purple-martin', name: 'Purple Martin', like: 'blue black songbird' },
+  { id: 'white-breasted-nuthatch', name: 'White-breasted Nuthatch', like: 'blue black-white songbird' },
+  { id: 'carolina-wren', name: 'Carolina Wren', like: 'brown songbird' },
+  { id: 'northern-mockingbird', name: 'Northern Mockingbird', like: 'black-white songbird' },
+  { id: 'brown-thrasher', name: 'Brown Thrasher', like: 'brown songbird' },
+  { id: 'gray-catbird', name: 'Gray Catbird', like: 'black songbird' },
+  { id: 'wood-thrush', name: 'Wood Thrush', like: 'brown songbird' },
+  { id: 'varied-thrush', name: 'Varied Thrush', like: 'orange blue songbird' },
+  { id: 'song-sparrow', name: 'Song Sparrow', like: 'brown songbird' },
+  { id: 'snow-bunting', name: 'Snow Bunting', like: 'white black-white songbird' },
+  { id: 'eastern-meadowlark', name: 'Eastern Meadowlark', like: 'yellow brown songbird' },
+  { id: 'bobolink', name: 'Bobolink', like: 'yellow black-white songbird' },
+  { id: 'yellow-headed-blackbird', name: 'Yellow-headed Blackbird', like: 'yellow black songbird' },
+  { id: 'common-grackle', name: 'Common Grackle', like: 'black blue green songbird' },
+  { id: 'european-starling', name: 'European Starling', like: 'black green songbird' },
+  { id: 'phainopepla', name: 'Phainopepla', like: 'black crest songbird' },
+  { id: 'blue-gray-gnatcatcher', name: 'Blue-gray Gnatcatcher', like: 'blue black-white songbird' },
 ];

@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState, type Ref } from 'react';
-import { BIRDS, type Box } from '@/lib/guess-birds';
+import { Fragment, useEffect, useRef, useState, type Ref } from 'react';
+import { BIRDS, OTHERS, type Box } from '@/lib/guess-birds';
 import {
   choices,
   lookBox,
@@ -118,22 +118,25 @@ function Game(props: {
   n: number;
   history: History;
   picture: Ref<HTMLDivElement>;
+  /** Runs `act`, unless the tap at time `at` is the second half of a double tap. */
+  tap: (at: number, act: () => void) => void;
   onLooks: (looks: Looks) => void;
   onNext: () => void;
   onStartOver: () => void;
 }) {
-  const { n, history, picture, onLooks, onNext, onStartOver } = props;
+  const { n, history, picture, tap, onLooks, onNext, onStartOver } = props;
   const bird = BIRDS[n - 1];
   const looks = history[n] ?? [];
   const { won, done, points } = result(looks, bird.id);
   const look = done ? POINTS.length - 1 : looks.length;
   const last = looks[looks.length - 1];
-  const missed = BIRDS.find((b) => b.id === last)?.name;
-  const { finished, named, upTo } = progress(history);
+  const missed = [...BIRDS, ...OTHERS].find((b) => b.id === last)?.name;
+  const { finished, named, points: total, upTo } = progress(history);
   const all = finished === BIRDS.length;
 
   const [sent, setSent] = useState<'copied' | 'by-hand' | null>(null);
   const [load, setLoad] = useState<Load>('loading');
+  const [sure, setSure] = useState(false);
   const answer = useRef<HTMLHeadingElement>(null);
 
   // Fetch the next painting while this answer is being read.
@@ -141,14 +144,7 @@ function Game(props: {
     if (done && !all) new Image().src = painting(upTo);
   }, [done, all, upTo]);
 
-  // The buttons that replace the names land under the same finger, so the second
-  // half of a double tap must not press them.
-  const lastTap = useRef(-DOUBLE_TAP_MS);
-  const doubled = (at: number) => at - lastTap.current < DOUBLE_TAP_MS;
-
-  const take = (guess: string, at: number) => {
-    if (looks.includes(guess) || doubled(at)) return;
-    lastTap.current = at;
+  const take = (guess: string) => {
     const next = [...looks, guess];
     onLooks(next);
     // The names are about to go, so move focus to what replaced them.
@@ -218,12 +214,12 @@ function Game(props: {
           {all ? (
             <p className={styles.all}>That’s all {BIRDS.length} birds.</p>
           ) : (
-            <button type="button" className={styles.next} onClick={(e) => !doubled(e.timeStamp) && onNext()}>
+            <button type="button" className={styles.next} onClick={(e) => tap(e.timeStamp, onNext)}>
               Next bird
             </button>
           )}
           <p className={styles.total}>{score(history)}</p>
-          <button type="button" className={styles.quiet} onClick={(e) => !doubled(e.timeStamp) && send()}>
+          <button type="button" className={styles.quiet} onClick={(e) => tap(e.timeStamp, send)}>
             Send your score to a friend
           </button>
           <p role="status">
@@ -231,12 +227,16 @@ function Game(props: {
             {sent === 'by-hand' && 'Copy this into a text:'}
           </p>
           {sent === 'by-hand' && <p className={styles.byHand}>{text}</p>}
-          <Collection named={named} />
           {all && (
-            <button type="button" className={styles.quiet} onClick={onStartOver}>
-              Start over
+            <button
+              type="button"
+              className={styles.quiet}
+              onClick={(e) => tap(e.timeStamp, () => (sure ? onStartOver() : setSure(true)))}
+            >
+              {sure ? 'Clear my score and start over' : 'Start over'}
             </button>
           )}
+          <Collection named={named} />
           <p className={styles.credit}>Painted by John James Audubon for The Birds of America.</p>
         </div>
       ) : (
@@ -246,8 +246,8 @@ function Game(props: {
             {load === 'ready' &&
               (looks.length === 0
                 ? n === 1
-                  ? 'Tap its name. Each miss is worth less.'
-                  : `Bird ${n} of ${BIRDS.length}. Tap its name.`
+                  ? `Tap its name for ${POINTS[0]} points.`
+                  : `Bird ${n} of ${BIRDS.length}. ${total} points so far.`
                 : `Not ${/^[AEIOU]/.test(missed ?? '') ? 'an' : 'a'} ${missed}. Worth ${POINTS[look]} now.`)}
           </p>
           <div className={styles.names}>
@@ -257,9 +257,15 @@ function Game(props: {
                 type="button"
                 disabled={load !== 'ready'}
                 aria-disabled={looks.includes(b.id) || undefined}
-                onClick={(e) => take(b.id, e.timeStamp)}
+                onClick={(e) => looks.includes(b.id) || tap(e.timeStamp, () => take(b.id))}
               >
-                {b.name}
+                {/* Keeps "Black-necked" on one line. */}
+                {b.name.split(' ').map((word, i) => (
+                  <Fragment key={i}>
+                    {i > 0 && ' '}
+                    <span>{word}</span>
+                  </Fragment>
+                ))}
               </button>
             ))}
           </div>
@@ -273,6 +279,7 @@ export default function GuessTheBird() {
   // Null until the browser has said which birds were played here.
   const [state, setState] = useState<{ n: number; history: History } | null>(null);
   const picture = useRef<HTMLDivElement>(null);
+  const lastTap = useRef(-DOUBLE_TAP_MS);
 
   useEffect(() => {
     const start = () => {
@@ -287,6 +294,14 @@ export default function GuessTheBird() {
   }, []);
 
   if (!state) return <div className={styles.game}><div className={styles.picture} /></div>;
+
+  // Each tap puts new buttons under the same finger, so the second half of a
+  // double tap must not press one of those.
+  const tap = (at: number, act: () => void) => {
+    if (at - lastTap.current < DOUBLE_TAP_MS) return;
+    lastTap.current = at;
+    act();
+  };
 
   const { n, history } = state;
   const show = (to: History) => {
@@ -310,6 +325,7 @@ export default function GuessTheBird() {
       n={n}
       history={history}
       picture={picture}
+      tap={tap}
       onLooks={save}
       onNext={() => show(history)}
       onStartOver={startOver}

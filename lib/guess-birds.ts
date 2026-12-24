@@ -4,7 +4,8 @@
 // America", the edition printed and coloured by J. T. Bowen in Philadelphia.
 // The scans are the Biodiversity Heritage Library's, from the Smithsonian
 // Libraries' 1871 copy, marked "Not in copyright". The yellowed paper was
-// lightened and the printed figure numbers taken out.
+// lightened, and the printed figure numbers, the edges of the page and specks
+// left by the scan's sharpening were taken out.
 //
 // Painting 1 is public/guess/01.webp, with its small copy 01-s.webp. Files are
 // numbered so an address never gives the bird away.
@@ -44,7 +45,7 @@ export const BIRDS: Bird[] = [
   },
   {
     id: 'goldfinch', name: 'American Goldfinch', like: 'yellow black-white songbird', shows: 'black-white',
-    closeUp: { x: 0.195, y: 0.205, w: 0.170 },
+    closeUp: { x: 0.179, y: 0.209, w: 0.173 },
     mark: 'its black and white tail, spread out.',
     seen: 'spiky black and white feathers',
   },
@@ -116,7 +117,7 @@ export const BIRDS: Bird[] = [
   },
   {
     id: 'blue-heron', name: 'Great Blue Heron', like: 'water wader blue', shows: 'orange brown',
-    closeUp: { x: 0.380, y: 0.470, w: 0.180 },
+    closeUp: { x: 0.366, y: 0.493, w: 0.190 },
     mark: 'the rusty feathers at the top of its leg.',
     seen: 'rusty orange and white feathers over black',
   },
@@ -170,13 +171,13 @@ export const BIRDS: Bird[] = [
   },
   {
     id: 'horned-owl', name: 'Great Horned Owl', like: 'owl raptor brown', shows: 'brown',
-    closeUp: { x: 0.585, y: 0.625, w: 0.190 },
+    closeUp: { x: 0.603, y: 0.644, w: 0.196 },
     mark: 'the dark bars across its belly.',
     seen: 'thin dark bars on tan feathers',
   },
   {
     id: 'oriole', name: 'Baltimore Oriole', like: 'orange yellow black songbird', shows: 'black-white',
-    closeUp: { x: 0.740, y: 0.540, w: 0.180 },
+    closeUp: { x: 0.771, y: 0.521, w: 0.188 },
     mark: 'a male’s black wing feathers with white edges.',
     seen: 'black feathers with thin white edges',
   },
@@ -188,7 +189,7 @@ export const BIRDS: Bird[] = [
   },
   {
     id: 'robin', name: 'American Robin', like: 'orange brown songbird', shows: 'brown',
-    closeUp: { x: 0.645, y: 0.505, w: 0.150 },
+    closeUp: { x: 0.648, y: 0.521, w: 0.155 },
     mark: 'a young one’s spotted chest. Grown-ups have a plain orange breast.',
     seen: 'dark spots on a tan chest',
   },
@@ -224,7 +225,7 @@ export const BIRDS: Bird[] = [
   },
   {
     id: 'scarlet-tanager', name: 'Scarlet Tanager', like: 'red black songbird', shows: 'black black-white',
-    closeUp: { x: 0.070, y: 0.110, w: 0.200 },
+    closeUp: { x: 0.071, y: 0.094, w: 0.204 },
     mark: 'a male’s black tail. His wings are black too, and his body is red.',
     seen: 'a fan of black feathers',
   },
@@ -254,13 +255,13 @@ export const BIRDS: Bird[] = [
   },
   {
     id: 'rb-grosbeak', name: 'Rose-breasted Grosbeak', like: 'red black-white pink songbird', shows: 'black-white',
-    closeUp: { x: 0.745, y: 0.535, w: 0.190 },
+    closeUp: { x: 0.737, y: 0.552, w: 0.196 },
     mark: 'the white patches in its black wing.',
     seen: 'a black wing with white patches',
   },
   {
     id: 'snowy-egret', name: 'Snowy Egret', like: 'water wader white', shows: 'white black-white',
-    closeUp: { x: 0.020, y: 0.550, w: 0.180 },
+    closeUp: { x: 0.000, y: 0.540, w: 0.184 },
     mark: 'the long, wispy back feathers it grows in breeding season.',
     seen: 'long, wispy white feathers',
   },
@@ -320,13 +321,13 @@ export const BIRDS: Bird[] = [
   },
   {
     id: 'scissortail', name: 'Scissor-tailed Flycatcher', like: 'orange black-white songbird', shows: 'brown black',
-    closeUp: { x: 0.215, y: 0.405, w: 0.170 },
+    closeUp: { x: 0.219, y: 0.394, w: 0.173 },
     mark: 'its dark wing.',
     seen: 'dark feathers with thin pale edges',
   },
   {
     id: 'titmouse', name: 'Tufted Titmouse', like: 'crest blue songbird', shows: 'songbird',
-    closeUp: { x: 0.470, y: 0.360, w: 0.180 },
+    closeUp: { x: 0.474, y: 0.363, w: 0.181 },
     mark: 'its small gray foot on a pine branch.',
     seen: 'a small gray foot on a branch',
   },

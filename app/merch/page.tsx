@@ -8,7 +8,7 @@ import styles from './merch.module.css';
 // Every shirt comes from the hand-picked list in lib/merch.ts. People pick sizes here and go straight to Shopify's
 // checkout, never through a store page (lib/merch-shop.ts).
 
-const description = 'Owl Obsessed, Northern Shovelers and Ornithology. Printed in the US when you order.';
+const description = 'Bird shirts from Bird League: owls, northern shovelers and ornithology. Printed to order in the US.';
 
 export const metadata: Metadata = {
   title: 'Bird shirts | Bird League',
@@ -34,8 +34,9 @@ export default function MerchPage() {
         <div className={styles.intro}>
           <h1 className={styles.title}>Bird shirts</h1>
           <p className={styles.sub}>
-            Printed in the US when you order. Allow 6 to 14 business days for it to reach you. You pay on ChuckleFits, our
-            shirt shop.
+            Printed in the US when you order. Allow 6 to 14 business days for it to reach you. You can send it back unworn
+            within 30 days of delivery for a refund, and you pay the return postage. Checkout is on ChuckleFits, our shirt
+            shop.
           </p>
         </div>
 

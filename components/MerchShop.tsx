@@ -195,7 +195,7 @@ export default function MerchShop() {
               <p className={styles.plus}>
                 {shipping === null ? 'Plus shipping and tax' : `Plus ${money(shipping)} US shipping, and tax`}
               </p>
-              {full && <p className={styles.plus}>{MAX_SHIRTS} shirts is the most one order can ship.</p>}
+              {full && <p className={styles.plus}>{MAX_SHIRTS} shirts is the most per order.</p>}
             </div>
           </div>
         </section>
@@ -209,9 +209,12 @@ export default function MerchShop() {
       >
         <div className={styles.chartInner}>
           <h2 id="size-chart" className={styles.name}>
-            Size chart
+            Size chart, in inches
           </h2>
-          <p className={styles.chartNote}>These run big on purpose. For a regular fit, go one size down.</p>
+          <p className={styles.chartNote}>
+            Adult sizes, and they run big on purpose. The size that matches your chest fits loose. For a regular fit, go
+            one size down.
+          </p>
           <table className={styles.table}>
             <thead>
               <tr>
@@ -232,10 +235,7 @@ export default function MerchShop() {
               ))}
             </tbody>
           </table>
-          <p className={styles.chartNote}>
-            Inches. Shirt width is laid flat, armpit to armpit. If it doesn’t fit, you can send it back unworn within 30
-            days. You pay the return postage.
-          </p>
+          <p className={styles.chartNote}>Shirt width is measured with the shirt lying flat, armpit to armpit.</p>
           <form method="dialog">
             <button className={`btn-cta-navy ${styles.add}`}>Close</button>
           </form>
@@ -297,7 +297,7 @@ function Shirt({
   return (
     <div className={styles.card}>
       <div className={styles.picture}>
-        <Image src={picture('close')} unoptimized={Boolean(remote)} alt={whole ? '' : alt} width={1140} height={1140}
+        <Image src={picture('close')} unoptimized={Boolean(remote)} alt={whole ? '' : alt} width={950} height={950}
           sizes={sizesAt} className={styles.img} loading={first ? 'eager' : 'lazy'} fetchPriority={first ? 'high' : 'auto'} />
         <Image src={picture('whole')} unoptimized={Boolean(remote)} alt={whole ? alt : ''} width={1200} height={1200}
           sizes={sizesAt} className={`${styles.img} ${styles.whole}`} data-on={whole} />
@@ -313,7 +313,10 @@ function Shirt({
             {ready ? money(ready.price) : lowest !== null && `${varies ? 'From ' : ''}${money(lowest)}`}
           </span>
         </div>
-        <p className={styles.garment}>{item.garment}</p>
+        <p className={styles.garment}>
+          {item.garment}
+          {colors.length === 1 && `, ${colors[0].toLowerCase()}`}
+        </p>
 
         {colors.length > 1 && (
           <fieldset className={styles.options}>
@@ -365,7 +368,6 @@ function Shirt({
         <button
           type="button"
           className={`btn-cta-navy ${styles.add}`}
-          data-waiting={loaded && !soldOut && !ready}
           disabled={!loaded || soldOut || busy || full}
           onClick={() => {
             if (!ready) {

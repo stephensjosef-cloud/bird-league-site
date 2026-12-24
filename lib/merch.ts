@@ -17,7 +17,8 @@ export type MerchItem = {
   /**
    * The shop's name for each colour, and its two pictures in public/merch:
    * <photo>-close.jpg and <photo>-whole.jpg. The first colour is the one shown
-   * when the page opens.
+   * when the page opens. Keep it the same as in app/merch/opengraph-image.jpg,
+   * so the page opens on the shirts people saw in the link.
    */
   photos: Record<string, string>;
 };
@@ -47,7 +48,7 @@ export const MERCH: MerchItem[] = [
     name: 'Owl Obsessed',
     garment: HEAVY_TEE,
     art: 'five owls between the words Owl Obsessed',
-    photos: { Black: 'owl-obsessed-black', Bordeaux: 'owl-obsessed-bordeaux' },
+    photos: { Bordeaux: 'owl-obsessed-bordeaux', Black: 'owl-obsessed-black' },
   },
   {
     handle: 'northern-shovelers-heavyweight-tee',

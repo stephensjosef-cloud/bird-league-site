@@ -14,8 +14,8 @@
 .img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
 .whole { position: absolute; inset: 0; box-sizing: border-box; padding: 14px; background: #ffffff; opacity: 0; transition: opacity 0.18s; }
 .whole[data-on='true'] { opacity: 1; }
-.view { position: absolute; inset: 0; width: 100%; padding: 10px; border: 0; background: none; display: flex; justify-content: flex-end; align-items: flex-start; font: inherit; cursor: pointer; }
-.view span { padding: 8px 14px; border-radius: 999px; background: #ffffff; border: 1px solid rgba(44, 74, 124, 0.3); color: #1a1a2e; font-size: 14px; font-weight: 700; }
+.view { position: absolute; inset: 0; width: 100%; padding: 8px; border: 0; background: none; display: flex; justify-content: flex-end; align-items: flex-start; font: inherit; cursor: pointer; }
+.view span { padding: 4px 13px; border-radius: 999px; background: #ffffff; border: 1px solid rgba(44, 74, 124, 0.3); color: #1a1a2e; font-size: 14px; font-weight: 700; }
 .page .view:focus-visible { outline-offset: -4px; }
 .body { display: flex; flex-direction: column; flex: 1; padding: 4px 18px 18px; }
 .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-top: 12px; }
@@ -32,7 +32,6 @@
 .pill:disabled { border-color: #d5d9e3; color: #8a90a0; text-decoration: line-through; cursor: not-allowed; }
 .body .chartLink { align-self: flex-start; margin: 4px 0 8px; padding: 0; font-size: 15px; }
 .add { width: 100%; min-height: 50px; border: 0; border-radius: 999px; background: #2c4a7c; color: #ffffff; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
-.add[data-waiting='true'], .add[data-waiting='true']:hover { background: #e6e9f1; color: #2c4a7c; }
 .add:disabled, .add:disabled:hover { background: #e6e9f1; color: #5b6270; cursor: not-allowed; }
 .page button:focus-visible, .brand:focus-visible { outline: 3px solid #e8632a; outline-offset: 2px; }
 .notice { margin: 0 0 24px; padding: 16px 18px; border: 1px solid #bd4a17; border-radius: 12px; background: #ffffff; font-size: 16px; }
@@ -54,6 +53,7 @@
 .lineChoice { font-weight: 400; color: #5b6270; }
 .qty { display: flex; align-items: center; gap: 6px; font-weight: 700; }
 .qty button { width: 44px; height: 44px; border: 1px solid #7b88a3; border-radius: 10px; background: #ffffff; color: #1a1a2e; font-size: 20px; cursor: pointer; }
+.qty button:disabled { border-color: #d5d9e3; color: #b3b8c6; cursor: not-allowed; }
 .qty span { min-width: 20px; text-align: center; }
 .pay { margin-top: 10px; }
 .checkout { width: 100%; min-height: 52px; border: 0; border-radius: 999px; background: #bd4a17; color: #ffffff; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; }
@@ -64,5 +64,6 @@
 .footer { border-top: 1px solid rgba(44, 74, 124, 0.09); padding: 28px 0; }
 .footerInner { max-width: 1100px; padding: 0 20px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 14px; font-weight: 600; }
 .footerInner a { color: #5b6270; padding: 6px 0; }
+@media (max-width: 359px) { .view { padding: 5px; } .view span { padding: 2px 10px; font-size: 13px; } }
 @media (min-width: 600px) { .grid { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 960px) { .grid { grid-template-columns: 1fr 1fr 1fr; } }

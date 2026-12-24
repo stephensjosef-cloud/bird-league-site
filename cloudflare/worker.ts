@@ -1,7 +1,7 @@
 // The front door of birdleague.app on Cloudflare.
 //
 // Cloudflare looks for a ready-made file first (.open-next/assets), and this
-// Worker only runs when there is none. The home page, /guess, /merch, /privacy,
+// Worker only runs when there is none. The home page, /guess, /race, /merch, /privacy,
 // /support, /terms, /pecking-order and /firstbird are ready-made (scripts/cloudflare-assets.mjs),
 // so they never reach this code and cannot be slowed or stopped by it.
 //
@@ -18,10 +18,12 @@ import { DurableObject } from 'cloudflare:workers';
 // shortest path there is. Same code as the Next.js route.
 import { GET as appleAppSiteAssociation } from '../app/.well-known/apple-app-site-association/route';
 import { firstBirdAnswer, type FirstBirdEnv } from './first-bird';
+import { raceAnswer, type RaceEnv } from './race';
 
 export { FirstBird } from './first-bird';
+export { RaceBoard } from './race';
 
-interface Env extends FirstBirdEnv {
+interface Env extends FirstBirdEnv, RaceEnv {
   SITE: DurableObjectNamespace<SiteServer>;
 }
 
@@ -59,6 +61,9 @@ async function answerFor(request: Request, env: Env): Promise<Response> {
 
   // The count behind /firstbird. It has its own storage and never waits on the site's server.
   if (pathname === '/api/first-bird') return firstBirdAnswer(request, env);
+
+  // The leaderboard behind /race, with storage of its own too.
+  if (pathname === '/api/race') return raceAnswer(request, env);
 
   // Phones like to capitalise a typed address: /Join/CODE goes to /join/CODE.
   const page = pathname.split('/')[1];

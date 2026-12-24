@@ -28,6 +28,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { CLOSES_AT, OPENS_AT, YEAR, type AddAnswer, type AddError, type UndoAnswer } from '../lib/first-bird/rules';
 import { isBird, isPlace, Tally, type SavedTally } from '../lib/first-bird/tally';
+import { senderOf } from './sender';
 
 export interface FirstBirdEnv {
   FIRST_BIRD_COUNT: DurableObjectNamespace<FirstBird>;
@@ -199,17 +200,6 @@ export class FirstBird extends DurableObject<FirstBirdEnv> {
     }
     return createHmac('sha256', row.id).update(pass).digest('base64url');
   }
-}
-
-/** One home or phone. A phone's IPv6 address changes within the first four groups' network. */
-function senderOf(request: Request): string {
-  const ip = request.headers.get('cf-connecting-ip') ?? '';
-  if (!ip.includes(':')) return ip;
-  const [head, tail = ''] = ip.split('::');
-  const left = head.split(':').filter(Boolean);
-  const right = tail.split(':').filter(Boolean);
-  const gap = ip.includes('::') ? Array(Math.max(0, 8 - left.length - right.length)).fill('0') : [];
-  return [...left, ...gap, ...right].slice(0, 4).join(':');
 }
 
 const json = (body: string, status = 200, cache = 'no-store') =>

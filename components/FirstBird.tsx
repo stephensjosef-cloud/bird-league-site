@@ -1,9 +1,8 @@
 'use client';
 
-import Image from 'next/image';
-import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import FirstBirdMap from '@/components/FirstBirdMap';
+import SiteFrame from '@/components/SiteFrame';
 import {
   fullName,
   isCanadian,
@@ -597,17 +596,8 @@ export default function FirstBird({ now: fixedNow, env = readInstallEnv() }: Pro
   else if (phase === 'open') under = 'No birds yet';
 
   return (
-    <div className={styles.page}>
-      <header className={styles.bar}>
-        <div className={styles.barInner}>
-          <Link href="/" className={styles.brand}>
-            <Image src="/bird-league-logo.png" alt="" width={44} height={48} className={styles.logo} priority />
-            <span>Bird League</span>
-          </Link>
-        </div>
-      </header>
-
-      <main>
+    <SiteFrame page="/firstbird">
+      <main className={styles.page}>
         <section className={styles.sky}>
           {practice && <p className={styles.practice}>Practice map. Birds added here don’t count.</p>}
           <h1 className={styles.title}>First Bird of {YEAR}</h1>
@@ -788,15 +778,6 @@ export default function FirstBird({ now: fixedNow, env = readInstallEnv() }: Pro
           {phase === 'open' && adding && <AppCard bird={null} env={env} />}
         </div>
       </main>
-
-      <footer className={styles.footer}>
-        <nav className={styles.footerInner}>
-          <Link href="/">Bird League, the app</Link>
-          <Link href="/support">Support</Link>
-          <Link href="/privacy">Privacy Policy</Link>
-          <Link href="/terms">Terms of Service</Link>
-        </nav>
-      </footer>
-    </div>
+    </SiteFrame>
   );
 }

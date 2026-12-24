@@ -1,9 +1,4 @@
 /* Colours are the home page's (components/BirdLeagueLanding.tsx). */
-.page { min-height: 100dvh; background: #fafaff; color: #1a1a2e; }
-.bar { background: #ffffff; border-bottom: 1px solid rgba(44, 74, 124, 0.09); }
-.barInner { max-width: 1100px; margin: 0 auto; padding: 0 20px; height: 64px; display: flex; align-items: center; }
-.brand { display: flex; align-items: center; gap: 10px; min-height: 44px; color: #1a1a2e; font-size: 18px; font-weight: 800; letter-spacing: -0.4px; }
-.logo { height: 40px; width: auto; }
 .main { max-width: 1100px; margin: 0 auto; padding: clamp(36px, 7vw, 72px) 20px clamp(56px, 8vw, 96px); }
 .intro { max-width: 600px; margin-bottom: clamp(28px, 5vw, 44px); }
 .title { margin: 0 0 12px; font-size: clamp(36px, 9vw, 56px); font-weight: 800; letter-spacing: -1px; line-height: 1.05; }
@@ -33,7 +28,7 @@
 .body .chartLink { align-self: flex-start; margin: 4px 0 8px; padding: 0; font-size: 15px; }
 .add { width: 100%; min-height: 50px; border: 0; border-radius: 999px; background: #2c4a7c; color: #ffffff; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
 .add:disabled, .add:disabled:hover { background: #e6e9f1; color: #5b6270; cursor: not-allowed; }
-.page button:focus-visible, .brand:focus-visible { outline: 3px solid #e8632a; outline-offset: 2px; }
+.page button:focus-visible { outline: 3px solid #e8632a; outline-offset: 2px; }
 .notice { margin: 0 0 24px; padding: 16px 18px; border: 1px solid #bd4a17; border-radius: 12px; background: #ffffff; font-size: 16px; }
 .textButton { min-height: 44px; padding: 0 6px; border: 0; background: none; color: #2c4a7c; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
 .chart { width: min(440px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 0; border: 0; border-radius: 20px; background: #ffffff; color: #1a1a2e; }
@@ -61,9 +56,6 @@
 .plus { margin: 6px 0 0; text-align: center; font-size: 13px; color: #5b6270; }
 .problem { margin: 0 0 8px; font-size: 15px; font-weight: 600; color: #a8321a; }
 @media (min-width: 880px) { .bag { margin: 28px 0 0; border-radius: 20px 20px 0 0; } .bagInner { display: grid; grid-template-columns: 1fr 320px; gap: 32px; align-items: center; } .pay { margin: 0; } }
-.footer { border-top: 1px solid rgba(44, 74, 124, 0.09); padding: 28px 0; }
-.footerInner { max-width: 1100px; padding: 0 20px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 14px; font-weight: 600; }
-.footerInner a { color: #5b6270; padding: 6px 0; }
 @media (max-width: 359px) { .view { padding: 5px; } .view span { padding: 2px 10px; font-size: 13px; } }
 @media (min-width: 600px) { .grid { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 960px) { .grid { grid-template-columns: 1fr 1fr 1fr; } }

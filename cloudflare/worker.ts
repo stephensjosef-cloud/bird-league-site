@@ -1,8 +1,8 @@
 // The front door of birdleague.app on Cloudflare.
 //
 // Cloudflare looks for a ready-made file first (.open-next/assets), and this
-// Worker only runs when there is none. The home page, /guess, /race, /merch, /privacy,
-// /support, /terms, /pecking-order and /firstbird are ready-made (scripts/cloudflare-assets.mjs),
+// Worker only runs when there is none. The home page, /games, /guess, /race, /merch,
+// /privacy, /support, /terms, /pecking-order and /firstbird are ready-made (scripts/cloudflare-assets.mjs),
 // so they never reach this code and cannot be slowed or stopped by it.
 //
 // What does reach it: duel, league and clan links, their preview pictures,

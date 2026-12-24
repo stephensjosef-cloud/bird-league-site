@@ -12,6 +12,7 @@ Cloudflare Workers since 2026-12-22 (see Hosting on Cloudflare).
 | `/support` | `app/support/page.tsx` | Support page. **App Store support URL.** Same requirement. |
 | `/terms` | `app/terms/page.tsx` | Terms of service. The app renders this text in full during signup; this route is the public copy. |
 | `/merch` | `app/merch/page.tsx` | Bird League shirts, G-rated. Shirts, their pictures and the size chart are hand-picked in `lib/merch.ts`. Sizes, prices, stock and US shipping are read live from the shop in the browser, and Check out opens Shopify's checkout, never a store page (`lib/merch-shop.ts`). The picture a shared link shows is `app/merch/opengraph-image.jpg`: remake it when the shirts change. `/shirts`, `/shirt`, `/shop` and `/store` lead here (`scripts/cloudflare-assets.mjs`). |
+| `/games` | `app/games/page.tsx` | A card for every game on the site. The cards are `components/GamesList.tsx` and their pictures are in `public/games`. `/game` and `/play` lead here (`scripts/cloudflare-assets.mjs`). |
 | `/guess` | `app/guess/page.tsx` | Guess the bird: name painted birds from close-ups, one after another. Runs in the browser with no account and no server. Rules: `lib/guess.ts`. Birds, close-ups and their order: `lib/guess-birds.ts`. Paintings (Audubon, out of copyright): `public/guess`. After changing any of them, run `npm run test:guess`. `/daily`, its first address, redirects here (`scripts/cloudflare-assets.mjs`). |
 | `/race` | `app/race/page.tsx` | Name ten birds from the guessing game, fastest time wins. The page is `components/Race.tsx`, its rules are `lib/race.ts`, and the leaderboard is `cloudflare/race.ts`. See The race leaderboard. |
 | `/firstbird` | `app/firstbird/page.tsx` -> `components/FirstBird.tsx` | First Bird of 2027: anyone adds the first bird they saw or heard, and its county lights up on a map. Opens and closes by itself (January 1 to 7). See The First Bird count. |
@@ -19,7 +20,21 @@ Cloudflare Workers since 2026-12-22 (see Hosting on Cloudflare).
 | `/.well-known/apple-app-site-association` | `app/.well-known/apple-app-site-association/route.ts` | Apple App Site Association. Makes `/d/*` open the iOS app directly. |
 
 `/privacy`, `/support`, and `/terms` share the presentation shell in
-`components/LegalPage.tsx`.
+`components/LegalPage.tsx`. `/help` and `/contact` lead to `/support`.
+
+## The menu
+
+Every page has the same four words at the top (The app, Games, Shirts, Support) and
+the same footer, which lists every page. Both come from one list, `lib/site-map.ts`,
+drawn by `components/SiteFrame.tsx`.
+
+**Adding a page:** wrap it in `<SiteFrame page="/its-address">` and add a line to
+`lib/site-map.ts`: under its part in `PARTS`, or in `OUTSIDE` if it is left out on
+purpose. `npm run test:menu` runs before every build and stops it when a page is in
+neither. A new game also gets a card in `components/GamesList.tsx`.
+
+The header stays at four words, because four fit on one row of a small phone and
+nothing has to hide behind a menu button.
 
 ## Duel invites and universal links
 
@@ -97,7 +112,7 @@ to DNS only. `vercel.json` stops Vercel from building new commits.
 
 How a request is answered (`cloudflare/worker.ts`):
 
-1. Pages finished at build time (`/`, `/guess`, `/race`, `/merch`, `/privacy`, `/support`, `/terms`,
+1. Pages finished at build time (`/`, `/games`, `/guess`, `/race`, `/merch`, `/privacy`, `/support`, `/terms`,
    `/pecking-order`, `/firstbird`) are plain files. `scripts/cloudflare-assets.mjs` puts them there.
 2. The Apple association file is answered by the Worker itself.
 3. `/api/first-bird` is the First Bird count and `/api/race` the race leaderboard, each in a
@@ -149,8 +164,8 @@ Every "Get Bird League" and install button on the site (home, `/support`,
 **Home and `/support` before launch (SITE-LAUNCH-1).** Until
 `NEXT_PUBLIC_APP_STORE_LIVE` is `1`, these two pages show "Opens on the App
 Store Friday, January 1" in place of a button, and no beta or invite wording.
-Once it is `1` they show "Download on the App Store", the desktop nav and the
-mobile menu get the same button, and `app/layout.tsx` adds Safari's App Store
+Once it is `1` they show "Download on the App Store", the menu on a computer gets
+a "Get the app" button on every page, and `app/layout.tsx` adds Safari's App Store
 banner (`apple-itunes-app`). The invite pages keep rule 3 until then, because a
 person holding a three-day duel code cannot wait for launch.
 

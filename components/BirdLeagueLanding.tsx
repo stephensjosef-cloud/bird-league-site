@@ -3,12 +3,14 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState, type CSSProperties } from 'react';
-import { ANDROID_SOON, appStoreUrl, installLink, LAUNCH_NOTICE, PLAY_LABEL, PLAY_URL, readInstallEnv } from '@/lib/install';
+import SiteFrame from '@/components/SiteFrame';
+import { ANDROID_SOON, appStoreUrl, installLink, PLAY_LABEL, PLAY_URL, readInstallEnv } from '@/lib/install';
+import styles from './BirdLeagueLanding.module.css';
 
 // The home page and the App Store marketing URL (SITE-LAUNCH-1).
 //
 // Two states, from NEXT_PUBLIC_APP_STORE_LIVE (lib/install.ts):
-//   not "1": the hero shows LAUNCH_NOTICE, never a link, because the App Store
+//   not "1": the hero says when it opens, never a link, because the App Store
 //            page answers 404 until Josef presses Release on Jan 1.
 //   "1":     the hero and the menu show the App Store button.
 // Flipping it needs a redeploy (Next inlines NEXT_PUBLIC_ values at build).
@@ -137,15 +139,6 @@ const CONSERVATION: { name: string; host: string; href: string }[] = [
   { name: 'American Bird Conservancy', host: 'abcbirds.org', href: 'https://abcbirds.org' },
 ];
 
-const NAV_LINKS: { href: string; label: string }[] = [
-  { href: '#how', label: 'How to play' },
-  { href: '#birders', label: 'For birders' },
-  { href: '/guess', label: 'Guess the bird' },
-  { href: '/merch', label: 'Shirts' },
-  { href: '#about', label: 'About' },
-  { href: '#contact', label: 'Contact' },
-];
-
 const sectionHeading: CSSProperties = {
   margin: 0,
   fontSize: 'clamp(28px,6vw,40px)',
@@ -176,7 +169,6 @@ const buttonBase: CSSProperties = {
   borderRadius: 999,
   textAlign: 'center',
 };
-const hamburgerBar: CSSProperties = { display: 'block', width: 22, height: 2, borderRadius: 2, background: NAVY };
 
 /** The dusk ridge under the hero, drawn in two layers like the share cards. */
 function Ridge() {
@@ -200,28 +192,17 @@ function Ridge() {
 }
 
 export default function BirdLeagueLanding() {
-  const [isDesktop, setIsDesktop] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [now, setNow] = useState<number | null>(null);
   const [ref, setRef] = useState<string | null>(null);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const mq = window.matchMedia('(min-width: 880px)');
-    const onMq = () => {
-      setIsDesktop(mq.matches);
-      setMenuOpen((prev) => (mq.matches ? false : prev));
-    };
     // The clock and the ?ref= are read once, after hydration, so the first
     // client render matches the page built on the server.
     const readPage = () => {
       setNow(Date.now());
       setRef(new URLSearchParams(window.location.search).get('ref'));
     };
-    onMq();
     readPage();
-    mq.addEventListener('change', onMq);
-    return () => mq.removeEventListener('change', onMq);
   }, []);
 
   useEffect(() => {
@@ -251,12 +232,9 @@ export default function BirdLeagueLanding() {
     return () => io.disconnect();
   }, []);
 
-  const isMobile = !isDesktop;
   const { appStoreLive: live, playLive } = readInstallEnv();
   const install = installLink({ type: 'home' }, 'Download on the App Store');
   const storeHref = appStoreUrl(ref);
-  const openMenu = () => setMenuOpen(true);
-  const closeMenu = () => setMenuOpen(false);
 
   // Before the first client render, `now` is null and the page reads as it
   // did at build time (December): the kickoff band shows, before kickoff.
@@ -266,22 +244,19 @@ export default function BirdLeagueLanding() {
   const showFirstBird = t < FIRST_BIRD_ENDS;
   // The New Year's Ten line reads until Jan 1 has ended everywhere in the US and Canada.
   const newYearsDay = t < NEW_YEARS_DAY_ENDS;
-  const year = new Date(now ?? Date.UTC(2026, 11, 1)).getUTCFullYear();
 
-  const storeButton = (style: CSSProperties, onClick?: () => void) => (
+  const storeButton = (style: CSSProperties) => (
     <a
       href={storeHref}
-      onClick={onClick}
       className="btn-cta-orange"
       style={{ ...buttonBase, background: CORAL_BUTTON, color: '#ffffff', ...style }}
     >
       {install.label}
     </a>
   );
-  const playButton = (style: CSSProperties, onClick?: () => void) => (
+  const playButton = (style: CSSProperties) => (
     <a
       href={PLAY_URL}
-      onClick={onClick}
       className="btn-cta-orange"
       style={{ ...buttonBase, background: CORAL_BUTTON, color: '#ffffff', ...style }}
     >
@@ -290,156 +265,9 @@ export default function BirdLeagueLanding() {
   );
 
   return (
-    <div style={{ background: PAPER, color: INK, overflowX: 'hidden' }}>
-      {/* Sticky nav */}
-      <header
-        style={{
-          position: 'sticky',
-          top: 0,
-          zIndex: 50,
-          background: 'rgba(250,250,255,0.9)',
-          backdropFilter: 'blur(12px)',
-          WebkitBackdropFilter: 'blur(12px)',
-          borderBottom: `1px solid ${BORDER}`,
-        }}
-      >
-        <div
-          style={{
-            maxWidth: 1100,
-            margin: '0 auto',
-            padding: '0 20px',
-            height: 64,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 16,
-          }}
-        >
-          <a href="#top" style={{ display: 'flex', alignItems: 'center', gap: 10, color: INK }}>
-            <Image
-              src="/bird-league-logo.png"
-              alt=""
-              width={44}
-              height={48}
-              style={{ height: 40, width: 'auto' }}
-              priority
-            />
-            <span style={{ fontSize: 18, fontWeight: 800, letterSpacing: '-0.4px' }}>Bird League</span>
-          </a>
-          {isDesktop && (
-            <nav style={{ display: 'flex', alignItems: 'center', gap: 28 }}>
-              {NAV_LINKS.map((l) => (
-                <a key={l.href} href={l.href} style={{ fontSize: 15, fontWeight: 600, color: NAVY }}>
-                  {l.label}
-                </a>
-              ))}
-              {(live || playLive) && (
-                <a
-                  href="#top"
-                  className="btn-cta-orange"
-                  style={{ ...buttonBase, background: CORAL_BUTTON, color: '#ffffff', fontSize: 15, padding: '10px 22px' }}
-                >
-                  Get the app
-                </a>
-              )}
-            </nav>
-          )}
-          {isMobile && (
-            <button
-              onClick={openMenu}
-              aria-label="Open menu"
-              style={{
-                width: 44,
-                height: 44,
-                border: 'none',
-                background: 'transparent',
-                cursor: 'pointer',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 5,
-                padding: 0,
-              }}
-            >
-              <span style={hamburgerBar} />
-              <span style={hamburgerBar} />
-              <span style={hamburgerBar} />
-            </button>
-          )}
-        </div>
-      </header>
-
-      {/* Full-screen mobile menu */}
-      {menuOpen && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 100,
-            background: PAPER,
-            display: 'flex',
-            flexDirection: 'column',
-            padding: '0 24px 40px',
-          }}
-        >
-          <div style={{ height: 64, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <Image src="/bird-league-logo.png" alt="" width={44} height={48} style={{ height: 40, width: 'auto' }} />
-              <span style={{ fontSize: 18, fontWeight: 800, letterSpacing: '-0.4px' }}>Bird League</span>
-            </span>
-            <button
-              onClick={closeMenu}
-              aria-label="Close menu"
-              style={{
-                width: 44,
-                height: 44,
-                border: 'none',
-                background: 'transparent',
-                cursor: 'pointer',
-                position: 'relative',
-                padding: 0,
-              }}
-            >
-              <span
-                style={{ ...hamburgerBar, position: 'absolute', left: 11, top: 21, transform: 'rotate(45deg)' }}
-              />
-              <span
-                style={{ ...hamburgerBar, position: 'absolute', left: 11, top: 21, transform: 'rotate(-45deg)' }}
-              />
-            </button>
-          </div>
-          <nav style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 32 }}>
-            {NAV_LINKS.map((l) => (
-              <a
-                key={l.href}
-                href={l.href}
-                onClick={closeMenu}
-                style={{ fontSize: 28, fontWeight: 800, letterSpacing: '-0.5px', color: INK, padding: '12px 0' }}
-              >
-                {l.label}
-              </a>
-            ))}
-          </nav>
-          <div style={{ marginTop: 'auto' }}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              {live ? (
-                storeButton({ display: 'block' }, closeMenu)
-              ) : (
-                <p style={{ margin: 0, textAlign: 'center', fontSize: 16, fontWeight: 700, color: NAVY }}>
-                  {LAUNCH_NOTICE}
-                </p>
-              )}
-              {playLive ? (
-                playButton({ display: 'block' }, closeMenu)
-              ) : (
-                <p style={{ margin: 0, textAlign: 'center', fontSize: 15, color: MUTED }}>{ANDROID_SOON}</p>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-
+    <SiteFrame page="/" sticky>
+      {/* clip, not hidden: hidden would make this the scrolling box and break anything sticky in it. */}
+      <main style={{ background: PAPER, color: INK, overflowX: 'clip' }}>
       {/* Hero: the dusk sky */}
       <section
         id="top"
@@ -449,6 +277,7 @@ export default function BirdLeagueLanding() {
           color: '#ffffff',
           padding: 'clamp(56px,11vw,104px) 24px 0',
           overflow: 'hidden',
+          scrollMarginTop: 64,
         }}
       >
         <div
@@ -465,6 +294,7 @@ export default function BirdLeagueLanding() {
           }}
         >
           <span
+            className={styles.where}
             style={{
               fontSize: 'clamp(12px,3.4vw,13px)',
               fontWeight: 700,
@@ -474,14 +304,9 @@ export default function BirdLeagueLanding() {
               textWrap: 'balance',
             }}
           >
-            {isDesktop ? (
-              'iPhone and Android · US and Canada'
-            ) : (
-              <>
-                <span style={{ display: 'block' }}>iPhone and Android</span>
-                <span style={{ display: 'block' }}>US and Canada</span>
-              </>
-            )}
+            <span>iPhone and Android</span>
+            <i> · </i>
+            <span>US and Canada</span>
           </span>
           <h1
             style={{
@@ -720,7 +545,7 @@ export default function BirdLeagueLanding() {
                 overflowX: 'auto',
                 scrollSnapType: 'x mandatory',
                 paddingBottom: 8,
-                justifyContent: isDesktop ? 'center' : 'flex-start',
+                justifyContent: 'safe center',
               }}
             >
               {APP_IMAGES.map((image) => (
@@ -751,6 +576,7 @@ export default function BirdLeagueLanding() {
         <section style={{ padding: 'clamp(56px,9vw,96px) 24px', background: PAPER }}>
           <div data-fade="1" style={{ maxWidth: 1100, margin: '0 auto' }}>
             <div
+              className={styles.kickoff}
               style={{
                 position: 'relative',
                 overflow: 'hidden',
@@ -758,10 +584,6 @@ export default function BirdLeagueLanding() {
                 background: `linear-gradient(160deg, ${NAVY_DEEP} 0%, ${NAVY} 70%, #3b5a8f 100%)`,
                 color: '#ffffff',
                 padding: 'clamp(28px,6vw,56px)',
-                display: 'grid',
-                gridTemplateColumns: isDesktop ? '1fr 240px' : '1fr',
-                gap: 28,
-                alignItems: 'center',
               }}
             >
               <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -838,11 +660,7 @@ export default function BirdLeagueLanding() {
                   alt=""
                   width={308}
                   height={320}
-                  style={{
-                    width: 'auto',
-                    height: isDesktop ? 220 : 150,
-                    filter: 'drop-shadow(0 12px 28px rgba(0,0,0,0.35))',
-                  }}
+                  className={styles.cup}
                 />
               </div>
             </div>
@@ -1027,36 +845,7 @@ export default function BirdLeagueLanding() {
           <span style={{ fontSize: 15, color: MUTED }}>{CONTACT_EMAIL}</span>
         </div>
       </section>
-
-      {/* Footer */}
-      <footer style={{ borderTop: `1px solid ${BORDER}`, padding: '40px 24px' }}>
-        <div
-          style={{
-            maxWidth: 1100,
-            margin: '0 auto',
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 20,
-          }}
-        >
-          <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <Image src="/bird-league-logo.png" alt="" width={44} height={48} style={{ height: 30, width: 'auto' }} />
-            <span style={{ fontSize: 14, color: MUTED }}>Copyright {year} Bird League</span>
-          </span>
-          <nav style={{ display: 'flex', flexWrap: 'wrap', gap: 20 }}>
-            {NAV_LINKS.map((l) => (
-              <a key={l.href} href={l.href} style={{ fontSize: 14, fontWeight: 600, color: MUTED }}>
-                {l.label}
-              </a>
-            ))}
-            <Link href="/support" style={{ fontSize: 14, fontWeight: 600, color: MUTED }}>Support</Link>
-            <Link href="/privacy" style={{ fontSize: 14, fontWeight: 600, color: MUTED }}>Privacy Policy</Link>
-            <Link href="/terms" style={{ fontSize: 14, fontWeight: 600, color: MUTED }}>Terms of Service</Link>
-          </nav>
-        </div>
-      </footer>
-    </div>
+      </main>
+    </SiteFrame>
   );
 }

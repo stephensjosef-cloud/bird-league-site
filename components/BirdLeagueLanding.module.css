@@ -1,0 +1,13 @@
+/* The home page's few differences between a phone and a computer. They are here and not in the
+   component because a page that rearranges itself after it loads sends a link such as /#birders
+   to the wrong spot. */
+.where span { display: block; }
+.where i { display: none; }
+.kickoff { display: grid; gap: 28px; align-items: center; }
+.cup { width: auto; height: 150px; filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.35)); }
+@media (min-width: 880px) {
+  .where span { display: inline; }
+  .where i { display: inline; font-style: normal; }
+  .kickoff { grid-template-columns: 1fr 240px; }
+  .cup { height: 220px; }
+}

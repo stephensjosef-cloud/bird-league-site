@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
-import Link from 'next/link';
 import MerchShop from '@/components/MerchShop';
+import SiteFrame from '@/components/SiteFrame';
 import styles from './merch.module.css';
 
 // birdleague.app/merch (MERCH-1): the G-rated way in to the Bird League shirts.
@@ -20,17 +19,8 @@ export const metadata: Metadata = {
 
 export default function MerchPage() {
   return (
-    <div className={styles.page}>
-      <header className={styles.bar}>
-        <div className={styles.barInner}>
-          <Link href="/" className={styles.brand}>
-            <Image src="/bird-league-logo.png" alt="" width={44} height={48} className={styles.logo} priority />
-            <span>Bird League</span>
-          </Link>
-        </div>
-      </header>
-
-      <main className={styles.main}>
+    <SiteFrame page="/merch">
+      <main className={`${styles.page} ${styles.main}`}>
         <div className={styles.intro}>
           <h1 className={styles.title}>Bird shirts</h1>
           <p className={styles.sub}>
@@ -42,15 +32,6 @@ export default function MerchPage() {
 
         <MerchShop />
       </main>
-
-      <footer className={styles.footer}>
-        <nav className={styles.footerInner}>
-          <Link href="/">Bird League, the app</Link>
-          <Link href="/support">Support</Link>
-          <Link href="/privacy">Privacy Policy</Link>
-          <Link href="/terms">Terms of Service</Link>
-        </nav>
-      </footer>
-    </div>
+    </SiteFrame>
   );
 }

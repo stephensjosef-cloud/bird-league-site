@@ -6,6 +6,7 @@ import { installLink, type InstallLink } from '@/lib/install';
 import { recruiterFrom, withRecruiter } from '@/lib/recruiter';
 import { fetchDuelPreview, type DuelPreview } from '@/lib/supabase';
 import AndroidLine from '@/components/AndroidLine';
+import SiteFrame from '@/components/SiteFrame';
 
 // The duel invite landing page.
 //
@@ -189,7 +190,17 @@ export async function generateMetadata({
   };
 }
 
-function Shell({ children }: { children: React.ReactNode }) {
+/** `menu` puts the site's menu around a dead end. A working invite has one thing to do, so it goes without. */
+function Shell({ children, menu = false }: { children: React.ReactNode; menu?: boolean }) {
+  if (menu) {
+    return (
+      <SiteFrame>
+        <main style={{ ...wrap, minHeight: undefined }}>
+          <div style={card}>{children}</div>
+        </main>
+      </SiteFrame>
+    );
+  }
   return (
     <main style={wrap}>
       <div style={card}>{children}</div>
@@ -212,7 +223,7 @@ function Closed({
   install: InstallLink;
 }) {
   return (
-    <Shell>
+    <Shell menu>
       <p style={eyebrow}>{eyebrowText}</p>
       <h1 style={heading}>{title}</h1>
       <p style={sub}>{body}</p>

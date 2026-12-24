@@ -1,9 +1,5 @@
 /* Colours are the home page's (components/BirdLeagueLanding.tsx). */
-.page { min-height: 100dvh; background: #f0f0f8; color: #1a1a2e; }
-.bar { background: #ffffff; }
-.barInner { max-width: 1100px; margin: 0 auto; padding: 0 20px; height: 56px; display: flex; align-items: center; }
-.brand { display: flex; align-items: center; gap: 10px; min-height: 44px; color: #1a1a2e; font-size: 18px; font-weight: 800; letter-spacing: -0.4px; }
-.logo { height: 36px; width: auto; }
+.page { background: #f0f0f8; color: #1a1a2e; }
 
 .sky { background: linear-gradient(180deg, #16263f 0%, #1f3557 46%, #2c4a7c 78%, #7d4f52 93%, #c9653a 100%); color: #ffffff; padding: 28px 20px 76px; text-align: center; }
 .practice { max-width: 420px; margin: 0 auto 16px; padding: 8px 14px; border-radius: 999px; background: #f0b429; color: #1a1a2e; font-size: 14px; font-weight: 700; }
@@ -54,9 +50,6 @@ select.input { appearance: none; padding-right: 40px; background: #ffffff url("d
 
 .page button:focus-visible, .page a:focus-visible, .input:focus-visible { outline: 3px solid #e8632a; outline-offset: 2px; }
 .page .chosen .textButton:focus-visible { outline: 2px solid #7b88a3; }
-.footer { background: #ffffff; padding: 24px 0; }
-.footerInner { max-width: 1100px; margin: 0 auto; padding: 0 20px; display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: 14px; font-weight: 600; }
-.footerInner a { display: inline-flex; align-items: center; min-height: 44px; color: #5b6270; }
 
 @media (min-width: 880px) {
   .sky { padding-top: 48px; }

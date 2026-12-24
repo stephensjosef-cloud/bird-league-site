@@ -10,7 +10,7 @@ import { IMAGE_WIDTHS } from '../lib/image-widths.mjs';
 
 const PUBLIC = 'public';
 const OUT = join(PUBLIC, '_img');
-const SOURCES = ['bird-league-logo.png', 'landing', 'merch'];
+const SOURCES = ['bird-league-logo.png', 'landing', 'merch', 'games'];
 
 async function files(path) {
   if ((await stat(join(PUBLIC, path))).isFile()) return [path];

@@ -40,6 +40,9 @@ for (const [route, info] of Object.entries(routes)) {
 const redirects = [
   // Addresses people guess for the shirts page when they hear it out loud.
   ...['/shirts', '/shirt', '/shop', '/store'].map((from) => `${from} /merch 302`),
+  // And for the games and for help.
+  ...['/game', '/play'].map((from) => `${from} /games 302`),
+  ...['/help', '/contact'].map((from) => `${from} /support 302`),
   // The bird game's first address, already in links people sent. It moved for good.
   '/daily /guess 301',
   '/daily/* /guess/:splat 301',

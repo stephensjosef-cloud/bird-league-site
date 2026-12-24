@@ -5,6 +5,7 @@ import { clanFor } from '@/lib/clans';
 import { installLink } from '@/lib/install';
 import { recruiterFrom, withRecruiter } from '@/lib/recruiter';
 import AndroidLine from '@/components/AndroidLine';
+import SiteFrame from '@/components/SiteFrame';
 
 // The clan invite landing page, birdleague.app/clan/<clan_key>?by=<user id>.
 //
@@ -142,20 +143,19 @@ export default async function ClanInvitePage({
 
   if (!clan) {
     return (
-      <main style={wrap}>
-        <div style={card}>
-          <p style={eyebrow}>Bird League</p>
-          <h1 style={heading}>This link is not a clan invite.</h1>
-          <p style={sub}>Check the link you were sent.</p>
-          <a style={cta} href={install.href}>
-            {install.label}
-          </a>
-          <AndroidLine />
-        </div>
-        <p style={footer}>
-          <Link href="/">Bird League</Link>
-        </p>
-      </main>
+      <SiteFrame>
+        <main style={{ ...wrap, minHeight: undefined }}>
+          <div style={card}>
+            <p style={eyebrow}>Bird League</p>
+            <h1 style={heading}>This link is not a clan invite.</h1>
+            <p style={sub}>Check the link you were sent.</p>
+            <a style={cta} href={install.href}>
+              {install.label}
+            </a>
+            <AndroidLine />
+          </div>
+        </main>
+      </SiteFrame>
     );
   }
 

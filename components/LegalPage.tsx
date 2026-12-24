@@ -1,7 +1,8 @@
-import Link from 'next/link';
 import type { CSSProperties, ReactNode } from 'react';
+import SiteFrame from '@/components/SiteFrame';
 
-// Shared shell for the long-form document pages, /privacy and /support.
+// Shared shell for the long-form document pages, /privacy, /terms and /support.
+// The site's own menu and footer around it are components/SiteFrame.tsx.
 //
 // The body copy on those pages is legal text. It is mirrored from
 // docs/privacy.html and docs/support.html in the bird-league-app repo, which is
@@ -53,6 +54,9 @@ export const legalStyles = {
   } as CSSProperties,
 };
 
+/** Each page's address, by its title, so the three legal pages need no change of their own. */
+const ADDRESS: Record<string, string> = { 'Privacy Policy': '/privacy', 'Terms of Service': '/terms', Support: '/support' };
+
 export default function LegalPage({
   title,
   meta,
@@ -65,8 +69,8 @@ export default function LegalPage({
   footer: ReactNode;
 }) {
   return (
-    <div style={{ background: '#fafaff', color: '#1a1a2e', minHeight: '100vh' }}>
-      <div style={{ maxWidth: 680, margin: '0 auto', padding: '0 20px 64px' }}>
+    <SiteFrame page={ADDRESS[title]} sticky>
+      <div style={{ width: '100%', maxWidth: 680, margin: '0 auto', padding: '0 20px 64px', boxSizing: 'border-box' }}>
         <header
           style={{
             padding: '40px 0 24px',
@@ -74,44 +78,6 @@ export default function LegalPage({
             marginBottom: 32,
           }}
         >
-          <Link
-            href="/"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 10,
-              marginBottom: 18,
-              color: '#2c4a7c',
-            }}
-          >
-            <span
-              style={{
-                width: 28,
-                height: 28,
-                borderRadius: 8,
-                background: '#2c4a7c',
-                color: '#ffffff',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: 11,
-                fontWeight: 800,
-                letterSpacing: '-0.5px',
-              }}
-            >
-              BL
-            </span>
-            <span
-              style={{
-                fontSize: 13,
-                letterSpacing: '0.14em',
-                textTransform: 'uppercase',
-                fontWeight: 700,
-              }}
-            >
-              Bird League
-            </span>
-          </Link>
           <h1
             style={{
               fontSize: 'clamp(25px,6vw,30px)',
@@ -141,6 +107,6 @@ export default function LegalPage({
           {footer}
         </footer>
       </div>
-    </div>
+    </SiteFrame>
   );
 }

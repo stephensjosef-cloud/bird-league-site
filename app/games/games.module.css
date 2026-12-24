@@ -1,0 +1,22 @@
+/* Colours are the home page's (components/BirdLeagueLanding.tsx). */
+.main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; }
+.title { margin: 0; font-size: 36px; font-weight: 800; letter-spacing: -1px; line-height: 1.05; }
+.sub { margin: 6px 0 20px; font-size: 17px; line-height: 1.5; color: #4d5565; }
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.card { display: flex; height: 100%; box-sizing: border-box; overflow: hidden; border: 1px solid #7b88a3; border-radius: 18px; background: #ffffff; color: #1a1a2e; }
+.card:hover { border-color: #2c4a7c; color: #1a1a2e; box-shadow: 0 6px 18px rgba(44, 74, 124, 0.14); }
+.card:focus-visible { outline: 3px solid #e8632a; outline-offset: 2px; }
+.picture { display: block; flex: none; width: 116px; height: auto; min-height: 132px; object-fit: cover; }
+.words { display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 14px 16px; }
+.name { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.3px; line-height: 1.2; color: #2c4a7c; }
+.line { margin: 0; font-size: 16px; line-height: 1.4; text-wrap: pretty; }
+.prize { margin: 0; font-size: 15px; line-height: 1.4; color: #4d5565; text-wrap: pretty; }
+@media (min-width: 700px) {
+  .main { padding: 48px 20px 72px; }
+  .title { font-size: 52px; }
+  .sub { margin-bottom: 28px; }
+  .list { grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .card { flex-direction: column; }
+  .picture { width: 100%; min-height: 0; aspect-ratio: 3 / 2; }
+  .words { justify-content: flex-start; padding: 18px 18px 22px; }
+}

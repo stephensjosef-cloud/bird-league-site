@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import type { CSSProperties } from 'react';
 import EbirdExport from '@/components/EbirdExport';
+import SiteFrame from '@/components/SiteFrame';
 
 // birdleague.app/export: a player signs in with their Bird League email and
 // password and downloads their birds as eBird Record Format files, which they
@@ -24,7 +24,6 @@ export const metadata: Metadata = {
 };
 
 const wrap: CSSProperties = {
-  minHeight: '100dvh',
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'center',
@@ -32,21 +31,15 @@ const wrap: CSSProperties = {
   padding: '32px 20px',
   background: '#f7f9fc',
 };
-const footer: CSSProperties = {
-  margin: '24px 0 0',
-  fontSize: 14,
-  color: '#6b7280',
-};
 
 export default function ExportPage() {
   const url = process.env.SUPABASE_URL ?? '';
   const anonKey = process.env.SUPABASE_ANON_KEY ?? '';
   return (
-    <main style={wrap}>
-      <EbirdExport url={url} anonKey={anonKey} />
-      <p style={footer}>
-        <Link href="/">Bird League</Link>
-      </p>
-    </main>
+    <SiteFrame page="/export">
+      <main style={wrap}>
+        <EbirdExport url={url} anonKey={anonKey} />
+      </main>
+    </SiteFrame>
   );
 }

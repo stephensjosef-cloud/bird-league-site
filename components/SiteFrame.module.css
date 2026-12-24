@@ -1,0 +1,54 @@
+/* Colours are the home page's (components/BirdLeagueLanding.tsx). */
+.frame { min-height: 100dvh; display: flex; flex-direction: column; }
+.frame > main { flex: 1 0 auto; width: 100%; box-sizing: border-box; }
+
+.bar { --gap: clamp(7px, 2.05vw, 12px); background: #ffffff; border-bottom: 1px solid rgba(44, 74, 124, 0.12); }
+.sticky { position: sticky; top: 0; z-index: 50; }
+/* Everything is on one row. Much larger text wraps the words to a second one. */
+.row { max-width: 1100px; margin: 0 auto; padding: 0 6px 0 14px; min-height: 52px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.brand { display: flex; align-items: center; gap: 7px; min-height: 48px; color: #1a1a2e; font-weight: 800; letter-spacing: -0.2px; }
+.logo { height: 34px; width: auto; }
+.name { font-size: 14px; line-height: 1.05; }
+.name span { display: block; }
+.nav { display: flex; flex-wrap: wrap; }
+.word { position: relative; display: flex; align-items: center; min-height: 52px; padding: 0 var(--gap); color: #2c4a7c; font-size: 15px; font-weight: 700; white-space: nowrap; }
+.word[aria-current] { color: #1a1a2e; }
+.word[aria-current]::after { content: ''; position: absolute; left: var(--gap); right: var(--gap); bottom: 0; height: 4px; border-radius: 4px 4px 0 0; background: #e8632a; }
+.get { display: none; }
+
+.footer { margin-top: auto; background: #ffffff; border-top: 1px solid rgba(44, 74, 124, 0.12); padding: 24px 20px calc(28px + env(safe-area-inset-bottom)); }
+/* Shirts is one page, so it sits under Games, where it leaves no gap. On a phone Support is a row of its own. */
+.columns { max-width: 1060px; margin: 0 auto; display: grid; grid-template-columns: 1.2fr 1fr; grid-template-rows: auto 1fr; gap: 12px 16px; }
+.columns ul:nth-child(1) { grid-row: 1 / span 2; }
+.columns ul:nth-child(4) { grid-column: 1 / -1; display: flex; flex-wrap: wrap; column-gap: 22px; }
+.columns ul:nth-child(4) .head { width: 100%; }
+.columns ul { list-style: none; margin: 0; padding: 0; }
+.columns a { display: inline-flex; align-items: center; min-height: 44px; color: #4d5565; font-size: 15px; font-weight: 500; line-height: 1.25; }
+.columns .head a { color: #1a1a2e; font-size: 16px; font-weight: 800; }
+.columns a[aria-current] { color: #1a1a2e; text-decoration: underline; text-decoration-color: #e8632a; text-decoration-thickness: 3px; text-underline-offset: 5px; }
+.columns a:hover, .word:hover { color: #bd4a17; }
+.copyright { max-width: 1060px; margin: 20px auto 0; color: #5b6270; font-size: 14px; }
+
+.brand:focus-visible, .word:focus-visible, .get:focus-visible, .columns a:focus-visible { outline: 3px solid #e8632a; outline-offset: -3px; border-radius: 6px; }
+
+/* Small phones (an iPhone mini or SE is 375) need the row a little tighter, and the narrowest keep the bird and drop the name. */
+@media (max-width: 389px) { .bar { --gap: 1.6vw; } .word { font-size: 14px; } }
+@media (max-width: 359px) { .name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+/* A phone on its side has no height to spare. */
+@media (max-height: 480px) { .sticky { position: static; } }
+@media (min-width: 640px) {
+  .columns { grid-template-columns: repeat(3, 1fr); }
+  .columns ul:nth-child(4) { display: block; grid-column: 3; grid-row: 1 / span 2; }
+  .columns a { min-height: 36px; }
+}
+@media (min-width: 880px) {
+  .bar { --gap: 14px; }
+  .row { padding: 0 20px; min-height: 64px; }
+  .brand { gap: 10px; }
+  .logo { height: 40px; }
+  .name { font-size: 18px; letter-spacing: -0.4px; }
+  .name span { display: inline; }
+  .nav { align-items: center; gap: 8px; margin-right: -14px; }
+  .word { min-height: 64px; font-size: 16px; }
+  .get { display: inline-flex; align-items: center; min-height: 44px; margin: 0 14px 0 10px; padding: 0 22px; border-radius: 999px; background: #bd4a17; color: #ffffff; font-size: 15px; font-weight: 700; white-space: nowrap; }
+}

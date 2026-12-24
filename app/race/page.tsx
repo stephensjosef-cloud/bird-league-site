@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
-import Link from 'next/link';
 import Race from '@/components/Race';
+import SiteFrame from '@/components/SiteFrame';
 import styles from '../guess/guess.module.css';
 
 // birdleague.app/race: name ten birds from the guessing game, fastest time wins.
@@ -19,24 +18,10 @@ export const metadata: Metadata = {
 
 export default function RacePage() {
   return (
-    <div className={styles.page}>
-      <header className={styles.bar}>
-        <Link href="/" className={styles.brand}>
-          <Image src="/bird-league-logo.png" alt="" width={44} height={48} className={styles.logo} priority />
-          <span>Bird League</span>
-        </Link>
-      </header>
-
+    <SiteFrame page="/race">
       <main className={styles.main}>
         <Race />
       </main>
-
-      <footer className={styles.footer}>
-        <Link href="/">Bird League, the app</Link>
-        <Link href="/support">Support</Link>
-        <Link href="/privacy">Privacy Policy</Link>
-        <Link href="/terms">Terms of Service</Link>
-      </footer>
-    </div>
+    </SiteFrame>
   );
 }

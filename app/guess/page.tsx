@@ -6,7 +6,7 @@ import styles from './guess.module.css';
 
 // birdleague.app/guess: name painted birds from close-ups, as many as you like,
 // no account. The game is components/GuessTheBird.tsx. It was /daily for its
-// first day, so public/_redirects sends that address here.
+// first day, so scripts/cloudflare-assets.mjs sends that address here.
 
 const description = 'Name painted birds from a close-up, then send a friend your score. Free, no account.';
 

@@ -86,10 +86,10 @@ export const BIRDS: Bird[] = [
     seen: 'long black feathers, narrowing to a point',
   },
   {
-    id: 'cardinal', name: 'Northern Cardinal', like: 'red crest songbird', shows: 'brown red',
-    closeUp: { x: 0.720, y: 0.860, w: 0.140 },
-    mark: 'the brown back of the female. The male is the red one.',
-    seen: 'a plain brown back',
+    id: 'cardinal', name: 'Northern Cardinal', like: 'red crest songbird', shows: 'black red',
+    closeUp: { x: 0.657, y: 0.605, w: 0.150 },
+    mark: 'the male’s long, dark tail.',
+    seen: 'a long, dark tail in front of green leaves',
   },
   {
     id: 'snowy-owl', name: 'Snowy Owl', like: 'owl raptor white', shows: 'white black-white',

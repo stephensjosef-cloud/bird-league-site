@@ -37,8 +37,14 @@ for (const [route, info] of Object.entries(routes)) {
   pages.push(route);
 }
 
-// Addresses people guess for the shirts page when they hear it out loud.
-await writeFile(join(ASSETS, '_redirects'), ['/shirts', '/shirt', '/shop', '/store'].map((from) => `${from} /merch 302\n`).join(''));
+const redirects = [
+  // Addresses people guess for the shirts page when they hear it out loud.
+  ...['/shirts', '/shirt', '/shop', '/store'].map((from) => `${from} /merch 302`),
+  // The bird game's first address, already in links people sent. It moved for good.
+  '/daily /guess 301',
+  '/daily/* /guess/:splat 301',
+];
+await writeFile(join(ASSETS, '_redirects'), `${redirects.join('\n')}\n`);
 
 await writeFile(join(ASSETS, '_headers'), `${headers.join('\n')}\n`);
 console.log(`Ready-made on Cloudflare: ${pages.join(' ')}`);

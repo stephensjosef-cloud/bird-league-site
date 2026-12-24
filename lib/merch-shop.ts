@@ -17,6 +17,12 @@ export type Variant = {
   color: string | null;
 };
 
+/**
+ * The most shirts one order can hold. The shop's US shipping rates stop a little
+ * past twelve, and beyond that checkout says it can't ship (tried 2026-12-23).
+ */
+export const MAX_SHIRTS = 12;
+
 const SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL'];
 export const bySize = (a: string, b: string) => SIZES.indexOf(a) - SIZES.indexOf(b);
 
@@ -72,6 +78,26 @@ export async function loadShirts(handles: string[]): Promise<Record<string, Vari
     });
   });
   return out;
+}
+
+type DeliveryGroups = { nodes: { deliveryOptions: { estimatedCost: { amount: string } }[] }[] };
+
+/** What the shop charges to ship these shirts in the US, or null when it gives no price. */
+export async function usShipping(lines: { id: string; quantity: number }[]): Promise<number | null> {
+  // The rate is the same in every state, and the shop won't name it without one.
+  const address = { countryCode: 'US', provinceCode: 'CA' };
+  const data = await call<{ cartCreate: { cart: { deliveryGroups: DeliveryGroups } | null } }>(
+    'mutation Shipping($input: CartInput!) { cartCreate(input: $input) { cart { deliveryGroups(first: 5) { nodes { deliveryOptions { estimatedCost { amount } } } } } } }',
+    {
+      input: {
+        lines: lines.map((l) => ({ merchandiseId: l.id, quantity: l.quantity })),
+        delivery: { addresses: [{ selected: true, address: { deliveryAddress: address } }] },
+      },
+    },
+  );
+  const groups = data.cartCreate.cart?.deliveryGroups.nodes ?? [];
+  if (!groups.length || groups.some((g) => !g.deliveryOptions.length)) return null;
+  return groups.reduce((sum, g) => sum + Math.min(...g.deliveryOptions.map((o) => Number(o.estimatedCost.amount))), 0);
 }
 
 /** Makes a cart and returns its checkout address, or null when the shop could not fill it exactly. */

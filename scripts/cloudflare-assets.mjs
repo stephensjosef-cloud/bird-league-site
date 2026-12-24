@@ -37,5 +37,8 @@ for (const [route, info] of Object.entries(routes)) {
   pages.push(route);
 }
 
+// Addresses people guess for the shirts page when they hear it out loud.
+await writeFile(join(ASSETS, '_redirects'), ['/shirts', '/shirt', '/shop', '/store'].map((from) => `${from} /merch 302\n`).join(''));
+
 await writeFile(join(ASSETS, '_headers'), `${headers.join('\n')}\n`);
 console.log(`Ready-made on Cloudflare: ${pages.join(' ')}`);

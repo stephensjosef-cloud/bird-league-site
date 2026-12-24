@@ -1,9 +1,9 @@
 'use client';
 
 import Image from 'next/image';
-import { useCallback, useEffect, useState } from 'react';
-import { MERCH, type MerchItem } from '@/lib/merch';
-import { bySize, checkoutUrl, loadShirts, type Variant } from '@/lib/merch-shop';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { MERCH, SIZE_CHART, type MerchItem } from '@/lib/merch';
+import { bySize, checkoutUrl, loadShirts, MAX_SHIRTS, usShipping, type Variant } from '@/lib/merch-shop';
 import styles from '@/app/merch/merch.module.css';
 
 type BagLine = { id: string; name: string; choice: string; price: number; quantity: number };
@@ -22,7 +22,6 @@ function savedBag(): BagLine[] {
 }
 
 const money = (n: number) => (Number.isInteger(n) ? `$${n}` : `$${n.toFixed(2)}`);
-const colorName = (c: string) => c.replace(/^White\s*\/\s*/, '');
 
 export default function MerchShop() {
   const [stock, setStock] = useState<Stock | null>(null);
@@ -30,6 +29,8 @@ export default function MerchShop() {
   const [kept, setBag] = useState<BagLine[] | null>(null);
   const [leaving, setLeaving] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const [quote, setQuote] = useState<{ bag: string; price: number | null } | null>(null);
+  const chart = useRef<HTMLDialogElement>(null);
 
   const load = useCallback(async () => {
     setFailed(false);
@@ -71,13 +72,13 @@ export default function MerchShop() {
     setBag((old) => {
       const lines = old ?? [];
       return lines.some((l) => l.id === v.id)
-        ? lines.map((l) => (l.id === v.id ? { ...l, quantity: Math.min(l.quantity + 1, 20) } : l))
+        ? lines.map((l) => (l.id === v.id ? { ...l, quantity: l.quantity + 1 } : l))
         : [
             ...lines,
             {
               id: v.id,
               name: item.name,
-              choice: [v.color && colorName(v.color), v.size].filter(Boolean).join(', '),
+              choice: [v.color, v.size].filter(Boolean).join(', '),
               price: v.price,
               quantity: 1,
             },
@@ -88,8 +89,14 @@ export default function MerchShop() {
   const change = (id: string, by: number) => {
     setProblem(null);
     setBag((lines) =>
-      (lines ?? []).map((l) => (l.id === id ? { ...l, quantity: Math.min(l.quantity + by, 20) } : l)).filter((l) => l.quantity > 0),
+      (lines ?? []).map((l) => (l.id === id ? { ...l, quantity: l.quantity + by } : l)).filter((l) => l.quantity > 0),
     );
+  };
+
+  const openChart = () => {
+    chart.current?.showModal();
+    // Opening moves the focus to Close at the bottom, which can scroll a small phone past the chart.
+    if (chart.current) chart.current.scrollTop = 0;
   };
 
   const checkout = async () => {
@@ -111,6 +118,25 @@ export default function MerchShop() {
 
   const count = bag.reduce((n, l) => n + l.quantity, 0);
   const total = bag.reduce((n, l) => n + l.quantity * l.price, 0);
+  const full = count >= MAX_SHIRTS;
+
+  // US shipping for exactly this bag. Without an answer the bag says "plus shipping" and no price.
+  const bagKey = bag.map((l) => `${l.id}*${l.quantity}`).join();
+  useEffect(() => {
+    if (!bagKey) return;
+    let current = true;
+    const lines = bagKey.split(',').map((l) => ({ id: l.split('*')[0], quantity: Number(l.split('*')[1]) }));
+    const wait = setTimeout(() => {
+      usShipping(lines)
+        .then((price) => current && setQuote({ bag: bagKey, price }))
+        .catch(() => {});
+    }, 300);
+    return () => {
+      current = false;
+      clearTimeout(wait);
+    };
+  }, [bagKey]);
+  const shipping = quote?.bag === bagKey ? quote.price : null;
 
   return (
     <>
@@ -126,8 +152,8 @@ export default function MerchShop() {
         {MERCH.map((item, i) => (
           <li key={item.handle}>
             <Shirt item={item} variants={stock?.[item.handle]} loaded={stock !== null}
-              failed={failed}
-              busy={leaving} first={i < 2} onAdd={add} />
+              failed={failed} busy={leaving} full={full} first={i === 0} onAdd={add}
+              onChart={openChart} />
           </li>
         ))}
       </ul>
@@ -150,7 +176,7 @@ export default function MerchShop() {
                       −
                     </button>
                     <span>{l.quantity}</span>
-                    <button type="button" disabled={leaving} onClick={() => change(l.id, 1)} aria-label={`One more ${l.name}, ${l.choice}`}>
+                    <button type="button" disabled={leaving || full} onClick={() => change(l.id, 1)} aria-label={`One more ${l.name}, ${l.choice}`}>
                       +
                     </button>
                   </span>
@@ -163,14 +189,58 @@ export default function MerchShop() {
                   {problem}
                 </p>
               )}
-              <button type="button" className={`btn-cta-orange ${styles.checkout}`} onClick={checkout} disabled={leaving || bag.some((l) => l.soldOut)}>
+              <button type="button" className={`btn-cta-orange ${styles.checkout}`} onClick={checkout} disabled={leaving || count > MAX_SHIRTS || bag.some((l) => l.soldOut)}>
                 {leaving ? 'Opening checkout' : `Check out · ${money(total)}`}
               </button>
-              <p className={styles.plus}>Plus shipping and tax</p>
+              <p className={styles.plus}>
+                {shipping === null ? 'Plus shipping and tax' : `Plus ${money(shipping)} US shipping, and tax`}
+              </p>
+              {full && <p className={styles.plus}>{MAX_SHIRTS} shirts is the most one order can ship.</p>}
             </div>
           </div>
         </section>
       )}
+
+      <dialog
+        ref={chart}
+        className={styles.chart}
+        aria-labelledby="size-chart"
+        onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
+      >
+        <div className={styles.chartInner}>
+          <h2 id="size-chart" className={styles.name}>
+            Size chart
+          </h2>
+          <p className={styles.chartNote}>These run big on purpose. For a regular fit, go one size down.</p>
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th scope="col">Size</th>
+                <th scope="col">Your chest</th>
+                <th scope="col">Shirt width</th>
+                <th scope="col">Shirt length</th>
+              </tr>
+            </thead>
+            <tbody>
+              {SIZE_CHART.map((row) => (
+                <tr key={row.size}>
+                  <th scope="row">{row.size}</th>
+                  <td>{row.chest}</td>
+                  <td>{row.width}</td>
+                  <td>{row.length}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className={styles.chartNote}>
+            Inches. Shirt width is laid flat, armpit to armpit. If it doesn’t fit, you can send it back unworn within 30
+            days. You pay the return postage.
+          </p>
+          <form method="dialog">
+            <button className={`btn-cta-navy ${styles.add}`}>Close</button>
+          </form>
+        </div>
+      </dialog>
     </>
   );
 }
@@ -181,23 +251,34 @@ function Shirt({
   loaded,
   failed,
   busy,
+  full,
   first,
   onAdd,
+  onChart,
 }: {
   item: MerchItem;
   variants: Variant[] | undefined;
   loaded: boolean;
   failed: boolean;
   busy: boolean;
+  full: boolean;
   first: boolean;
   onAdd: (item: MerchItem, v: Variant) => void;
+  onChart: () => void;
 }) {
-  const [picked, setPicked] = useState(item.color);
+  const shown = Object.keys(item.photos);
+  const [picked, setPicked] = useState(shown[0]);
   const [size, setSize] = useState<string | null>(null);
   const [added, setAdded] = useState(false);
+  const [whole, setWhole] = useState(false);
+  const [asked, setAsked] = useState(false);
+  const sizeRow = useRef<HTMLFieldSetElement>(null);
 
   const all = variants ?? [];
-  const colors = [...new Set(all.flatMap((v) => (v.color ? [v.color] : [])))];
+  const place = (c: string) => (shown.includes(c) ? shown.indexOf(c) : shown.length);
+  const sold = [...new Set(all.flatMap((v) => (v.color ? [v.color] : [])))].sort((a, b) => place(a) - place(b));
+  // Until the shop answers, the colours pictured here hold the row's place.
+  const colors = loaded ? sold : shown;
   const color = colors.length === 0 ? null : colors.includes(picked) ? picked : colors[0];
   const sizes = [...new Set(all.map((v) => v.size))].sort(bySize);
   const find = (s: string) => all.find((v) => v.size === s && v.color === color);
@@ -205,83 +286,101 @@ function Shirt({
   const ready = chosen?.available ? chosen : undefined;
   const lowest = all.length ? Math.min(...all.map((v) => v.price)) : null;
   const varies = all.some((v) => v.price !== lowest);
-  const remote = color && color !== item.color ? all.find((v) => v.color === color)?.image : null;
   const soldOut = loaded && !all.some((v) => v.available);
+  // A colour the shop added since the pictures here were made shows the shop's own picture.
+  const photo = item.photos[color ?? picked];
+  const remote = photo ? null : all.find((v) => v.color === color)?.image;
+  const picture = (view: 'close' | 'whole') => remote ?? `/merch/${photo ?? item.photos[shown[0]]}-${view}.jpg`;
+  const alt = `${item.name}${color ? `, ${color.toLowerCase()} shirt` : ''}: ${item.art}`;
+  const sizesAt = '(min-width: 960px) 340px, (min-width: 600px) 46vw, 92vw';
 
   return (
     <div className={styles.card}>
-      <Image
-        src={remote ?? `/merch/${item.photo}.jpg`}
-        unoptimized={Boolean(remote)}
-        alt={`${item.name}: ${item.art}`}
-        width={900}
-        height={900}
-        sizes="(min-width: 960px) 340px, (min-width: 600px) 45vw, 92vw"
-        className={styles.img}
-        priority={first}
-      />
-      <div className={styles.row}>
-        <h2 className={styles.name}>{item.name}</h2>
-        <span className={styles.price}>
-          {ready ? money(ready.price) : lowest !== null && `${varies ? 'From ' : ''}${money(lowest)}`}
-        </span>
+      <div className={styles.picture}>
+        <Image src={picture('close')} unoptimized={Boolean(remote)} alt={whole ? '' : alt} width={1140} height={1140}
+          sizes={sizesAt} className={styles.img} loading={first ? 'eager' : 'lazy'} fetchPriority={first ? 'high' : 'auto'} />
+        <Image src={picture('whole')} unoptimized={Boolean(remote)} alt={whole ? alt : ''} width={1200} height={1200}
+          sizes={sizesAt} className={`${styles.img} ${styles.whole}`} data-on={whole} />
+        <button type="button" className={styles.view} onClick={() => setWhole(!whole)}
+          aria-label={whole ? `See the art on ${item.name} up close` : `See the whole ${item.name} shirt`}>
+          <span>{whole ? 'Up close' : 'Whole shirt'}</span>
+        </button>
       </div>
-      <p className={styles.garment}>{item.garment}</p>
+      <div className={styles.body}>
+        <div className={styles.row}>
+          <h2 className={styles.name}>{item.name}</h2>
+          <span className={styles.price}>
+            {ready ? money(ready.price) : lowest !== null && `${varies ? 'From ' : ''}${money(lowest)}`}
+          </span>
+        </div>
+        <p className={styles.garment}>{item.garment}</p>
 
-      {colors.length > 1 && (
-        <fieldset className={styles.options}>
-          <legend>{item.colorLabel ?? 'Color'}</legend>
-          {colors.map((c) => (
-            <button
-              key={c}
-              type="button"
-              className={styles.pill}
-              aria-pressed={c === color}
-              onClick={() => {
-                setPicked(c);
-                setAdded(false);
-              }}
-            >
-              {item.colorLabel ? colorName(c) : c}
-            </button>
-          ))}
+        {colors.length > 1 && (
+          <fieldset className={styles.options}>
+            <legend>Color</legend>
+            {colors.map((c) => (
+              <button
+                key={c}
+                type="button"
+                className={styles.pill}
+                aria-pressed={c === color}
+                onClick={() => {
+                  setPicked(c);
+                  setAdded(false);
+                }}
+              >
+                {c}
+              </button>
+            ))}
+          </fieldset>
+        )}
+        <fieldset ref={sizeRow} className={`${styles.options} ${styles.sizes}`}>
+          <legend className={asked && !ready ? styles.problem : undefined}>{asked && !ready ? 'Pick a size first' : 'Size'}</legend>
+          {sizes.map((s) => {
+            const v = find(s);
+            const ok = v?.available ?? false;
+            const extra = v && lowest !== null ? v.price - lowest : 0;
+            return (
+              <button
+                key={s}
+                type="button"
+                className={styles.pill}
+                aria-pressed={ok && s === size}
+                disabled={!ok}
+                aria-label={ok && v ? `${s}, ${money(v.price)}` : `${s}, sold out`}
+                onClick={() => {
+                  setSize(s);
+                  setAdded(false);
+                }}
+              >
+                {s}
+                {ok && extra > 0 && <small> +{money(extra)}</small>}
+              </button>
+            );
+          })}
         </fieldset>
-      )}
-      <fieldset className={styles.options}>
-        <legend>Size</legend>
-        {sizes.map((s) => {
-          const ok = find(s)?.available ?? false;
-          return (
-            <button
-              key={s}
-              type="button"
-              className={styles.pill}
-              aria-pressed={ok && s === size}
-              disabled={!ok}
-              aria-label={ok ? s : `${s}, sold out`}
-              onClick={() => {
-                setSize(s);
-                setAdded(false);
-              }}
-            >
-              {s}
-            </button>
-          );
-        })}
-      </fieldset>
-      <button
-        type="button"
-        className={`btn-cta-navy ${styles.add}`}
-        disabled={!ready || busy}
-        onClick={() => {
-          if (!ready) return;
-          onAdd(item, ready);
-          setAdded(true);
-          setTimeout(() => setAdded(false), 2000);
-        }}
-      >
-        {!loaded ? (failed ? 'Sizes did not load' : 'Loading sizes') : soldOut ? 'Sold out' : !ready ? 'Pick a size' : added ? 'Added' : 'Add to bag'}
-      </button>
+        <button type="button" className={`${styles.textButton} ${styles.chartLink}`} onClick={onChart}>
+          Size chart
+        </button>
+        <button
+          type="button"
+          className={`btn-cta-navy ${styles.add}`}
+          data-waiting={loaded && !soldOut && !ready}
+          disabled={!loaded || soldOut || busy || full}
+          onClick={() => {
+            if (!ready) {
+              setAsked(true);
+              sizeRow.current?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus();
+              return;
+            }
+            onAdd(item, ready);
+            setAdded(true);
+            setTimeout(() => setAdded(false), 2000);
+          }}
+        >
+          {!loaded ? (failed ? 'Sizes did not load' : 'Loading sizes') : soldOut ? 'Sold out' : !ready ? 'Pick a size' : added ? 'Added' : 'Add to bag'}
+        </button>
+      </div>
     </div>
   );
 }

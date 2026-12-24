@@ -12,7 +12,7 @@ Cloudflare Workers since 2026-12-22 (see Hosting on Cloudflare).
 | `/support` | `app/support/page.tsx` | Support page. **App Store support URL.** Same requirement. |
 | `/terms` | `app/terms/page.tsx` | Terms of service. The app renders this text in full during signup; this route is the public copy. |
 | `/merch` | `app/merch/page.tsx` | Bird League shirts, G-rated. Shirts, their pictures and the size chart are hand-picked in `lib/merch.ts`. Sizes, prices, stock and US shipping are read live from the shop in the browser, and Check out opens Shopify's checkout, never a store page (`lib/merch-shop.ts`). The picture a shared link shows is `app/merch/opengraph-image.jpg`: remake it when the shirts change. `/shirts`, `/shirt`, `/shop` and `/store` lead here (`scripts/cloudflare-assets.mjs`). |
-| `/daily` | `app/daily/page.tsx` | The daily bird puzzle. Runs in the browser with no account and no server. Rules: `lib/daily.ts`. Birds, close-ups and their order: `lib/daily-birds.ts`. Paintings (Audubon, out of copyright): `public/daily`. After changing either, run `npm run test:daily`. |
+| `/guess` | `app/guess/page.tsx` | Guess the bird: name painted birds from close-ups, one after another. Runs in the browser with no account and no server. Rules: `lib/guess.ts`. Birds, close-ups and their order: `lib/guess-birds.ts`. Paintings (Audubon, out of copyright): `public/guess`. After changing any of them, run `npm run test:guess`. `/daily`, its first address, redirects here (`public/_redirects`). |
 | `/firstbird` | `app/firstbird/page.tsx` -> `components/FirstBird.tsx` | First Bird of 2027: anyone adds the first bird they saw or heard, and its county lights up on a map. Opens and closes by itself (January 1 to 7). See The First Bird count. |
 | `/d/[code]` | `app/d/[code]/page.tsx` | Duel invite landing page. Reads the challenge from Supabase and renders who is challenging you. |
 | `/.well-known/apple-app-site-association` | `app/.well-known/apple-app-site-association/route.ts` | Apple App Site Association. Makes `/d/*` open the iOS app directly. |
@@ -78,7 +78,7 @@ to DNS only. `vercel.json` stops Vercel from building new commits.
 
 How a request is answered (`cloudflare/worker.ts`):
 
-1. Pages finished at build time (`/`, `/daily`, `/merch`, `/privacy`, `/support`, `/terms`,
+1. Pages finished at build time (`/`, `/guess`, `/merch`, `/privacy`, `/support`, `/terms`,
    `/pecking-order`, `/firstbird`) are plain files. `scripts/cloudflare-assets.mjs` puts them there.
 2. The Apple association file is answered by the Worker itself.
 3. `/api/first-bird` is the First Bird count, in a Durable Object of its own.

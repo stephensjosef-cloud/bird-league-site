@@ -1,23 +1,24 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
-import DailyBird from '@/components/DailyBird';
-import styles from './daily.module.css';
+import GuessTheBird from '@/components/GuessTheBird';
+import styles from './guess.module.css';
 
-// birdleague.app/daily: one bird a day, the same one for everyone, no account.
-// The puzzle is components/DailyBird.tsx.
+// birdleague.app/guess: name painted birds from close-ups, as many as you like,
+// no account. The game is components/GuessTheBird.tsx. It was /daily for its
+// first day, so public/_redirects sends that address here.
 
-const description = 'A new bird every day. Name it from a close-up, then send a friend your score. Free, no account.';
+const description = 'Name painted birds from a close-up, then send a friend your score. Free, no account.';
 
 export const metadata: Metadata = {
   title: 'Which bird is this? | Bird League',
   description,
-  alternates: { canonical: '/daily' },
-  openGraph: { title: 'Which bird is this?', description, siteName: 'Bird League', type: 'website', url: '/daily' },
+  alternates: { canonical: '/guess' },
+  openGraph: { title: 'Which bird is this?', description, siteName: 'Bird League', type: 'website', url: '/guess' },
   twitter: { card: 'summary_large_image', title: 'Which bird is this?', description },
 };
 
-export default function DailyPage() {
+export default function GuessPage() {
   return (
     <div className={styles.page}>
       <header className={styles.bar}>
@@ -29,7 +30,7 @@ export default function DailyPage() {
 
       <main className={styles.main}>
         <h1 className={styles.title}>Which bird is this?</h1>
-        <DailyBird />
+        <GuessTheBird />
       </main>
 
       <footer className={styles.footer}>

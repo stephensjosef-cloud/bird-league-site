@@ -1,27 +1,27 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { BIRDS, type Box } from '@/lib/daily-birds';
+import { useEffect, useRef, useState, type Ref } from 'react';
+import { BIRDS, type Box } from '@/lib/guess-birds';
 import {
   choices,
-  found,
   lookBox,
   painting,
   POINTS,
-  puzzle,
-  puzzleNumber,
+  progress,
   result,
+  score,
   shareText,
-  streak,
   type History,
   type Looks,
-} from '@/lib/daily';
-import styles from './DailyBird.module.css';
+} from '@/lib/guess';
+import styles from './GuessTheBird.module.css';
 
-// The daily bird puzzle on birdleague.app/daily. The rules are in lib/daily.ts.
+// The guessing game on birdleague.app/guess. The rules are in lib/guess.ts.
 //
-// It runs entirely in the browser: no account, and nothing is sent anywhere.
-// Past days stay on this device, so a reload can't undo a guess.
+// Bird after bird, for as long as anyone likes: there is no daily limit, on
+// purpose (Josef, 2026-12-23). It runs entirely in the browser: no account, and
+// nothing is sent anywhere. Plays stay on this device, so it picks up where it
+// left off and a reload can't undo a guess.
 
 const STORE = 'bl-daily-bird';
 /** A second tap this soon is a double tap, not another guess. */
@@ -32,7 +32,7 @@ function readHistory(): History {
     const saved: unknown = JSON.parse(localStorage.getItem(STORE) ?? '{}');
     return saved && typeof saved === 'object' ? (saved as History) : {};
   } catch {
-    return {}; // storage is off or unreadable; today still plays
+    return {}; // storage is off or unreadable; the game still plays
   }
 }
 
@@ -44,10 +44,11 @@ function writeHistory(history: History) {
   }
 }
 
-/** The painting, zoomed to `box`. The stylesheet glides it there from wherever it was. */
 type Load = 'loading' | 'ready' | 'failed';
 
+/** The painting, zoomed to `box`. The stylesheet glides it there from wherever it was. */
 function Picture(props: {
+  ref: Ref<HTMLDivElement>;
   src: string;
   box: Box;
   closeUp: Box;
@@ -56,7 +57,7 @@ function Picture(props: {
   state: Load;
   onLoad: (state: Load) => void;
 }) {
-  const { src, box, closeUp, whole, label, state, onLoad } = props;
+  const { ref, src, box, closeUp, whole, label, state, onLoad } = props;
   const img = useRef<HTMLImageElement>(null);
 
   // decode() settles once the painting can be drawn, so it never appears half loaded.
@@ -73,8 +74,14 @@ function Picture(props: {
 
   const place = `scale(${1 / box.w}) translate(${-box.x * 100}%, ${-box.y * 100}%)`;
   return (
-    <div className={whole ? `${styles.picture} ${styles.whole}` : styles.picture} role="img" aria-label={label}>
-      {/* The files in public/daily are already the size this shows. */}
+    <div
+      ref={ref}
+      tabIndex={-1}
+      className={whole ? `${styles.picture} ${styles.whole}` : styles.picture}
+      role="img"
+      aria-label={label}
+    >
+      {/* The files in public/guess are already the size this shows. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img ref={img} src={src} alt="" draggable={false} data-state={state} style={{ transform: place }} />
       {whole && state === 'ready' && (
@@ -88,19 +95,18 @@ function Picture(props: {
 }
 
 /** The paintings of every bird named on this device. */
-function Collection({ history }: { history: History }) {
-  const days = found(history);
-  if (days.length === 0) return null;
+function Collection({ named }: { named: number[] }) {
+  if (named.length === 0) return null;
   return (
     <section className={styles.found}>
       <h3>
-        Birds you’ve named: {days.length} of {BIRDS.length}
+        Birds you’ve named: {named.length} of {BIRDS.length}
       </h3>
       <ul>
-        {days.map((d) => (
-          <li key={d}>
+        {named.map((n) => (
+          <li key={n}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={painting(d, true)} alt={puzzle(d).name} width={180} height={180} loading="lazy" />
+            <img src={painting(n, true)} alt={BIRDS[n - 1].name} width={180} height={180} loading="lazy" />
           </li>
         ))}
       </ul>
@@ -108,33 +114,49 @@ function Collection({ history }: { history: History }) {
   );
 }
 
-function Game({ n, history, onLooks }: { n: number; history: History; onLooks: (looks: Looks) => void }) {
-  const bird = puzzle(n);
+function Game(props: {
+  n: number;
+  history: History;
+  picture: Ref<HTMLDivElement>;
+  onLooks: (looks: Looks) => void;
+  onNext: () => void;
+  onStartOver: () => void;
+}) {
+  const { n, history, picture, onLooks, onNext, onStartOver } = props;
+  const bird = BIRDS[n - 1];
   const looks = history[n] ?? [];
   const { won, done, points } = result(looks, bird.id);
   const look = done ? POINTS.length - 1 : looks.length;
   const last = looks[looks.length - 1];
   const missed = BIRDS.find((b) => b.id === last)?.name;
-  const days = streak(history, n);
+  const { finished, named, upTo } = progress(history);
+  const all = finished === BIRDS.length;
 
   const [sent, setSent] = useState<'copied' | 'by-hand' | null>(null);
   const [load, setLoad] = useState<Load>('loading');
   const answer = useRef<HTMLHeadingElement>(null);
 
+  // Fetch the next painting while this answer is being read.
+  useEffect(() => {
+    if (done && !all) new Image().src = painting(upTo);
+  }, [done, all, upTo]);
+
+  // The buttons that replace the names land under the same finger, so the second
+  // half of a double tap must not press them.
   const lastTap = useRef(-DOUBLE_TAP_MS);
+  const doubled = (at: number) => at - lastTap.current < DOUBLE_TAP_MS;
+
   const take = (guess: string, at: number) => {
-    if (looks.includes(guess) || at - lastTap.current < DOUBLE_TAP_MS) return;
+    if (looks.includes(guess) || doubled(at)) return;
     lastTap.current = at;
     const next = [...looks, guess];
     onLooks(next);
-    // The buttons are about to go, so move focus to what replaced them.
+    // The names are about to go, so move focus to what replaced them.
     if (result(next, bird.id).done) requestAnimationFrame(() => answer.current?.focus({ preventScroll: true }));
   };
 
-  const text = shareText(n, looks, points);
-  const send = async (at: number) => {
-    // The second half of a double tap on the right name can land on this button.
-    if (at - lastTap.current < DOUBLE_TAP_MS) return;
+  const text = shareText(history);
+  const send = async () => {
     if (navigator.share) {
       try {
         await navigator.share({ text });
@@ -154,6 +176,7 @@ function Game({ n, history, onLooks }: { n: number; history: History; onLooks: (
   return (
     <div className={styles.game}>
       <Picture
+        ref={picture}
         src={painting(n)}
         box={lookBox(bird.closeUp, look)}
         closeUp={bird.closeUp}
@@ -189,11 +212,18 @@ function Game({ n, history, onLooks }: { n: number; history: History; onLooks: (
             {bird.name}
           </h2>
           <p className={styles.score}>
-            {won ? `${points} points, on look ${looks.length} of ${POINTS.length}` : 'You missed it. 0 points today'}
+            {won ? `${points} points, on look ${looks.length} of ${POINTS.length}` : 'You missed it. 0 points'}
           </p>
           <p>The box shows your first look: {bird.mark}</p>
-          {days > 1 && <p>You’ve played {days} days in a row.</p>}
-          <button type="button" className={styles.send} onClick={(e) => send(e.timeStamp)}>
+          {all ? (
+            <p className={styles.all}>That’s all {BIRDS.length} birds.</p>
+          ) : (
+            <button type="button" className={styles.next} onClick={(e) => !doubled(e.timeStamp) && onNext()}>
+              Next bird
+            </button>
+          )}
+          <p className={styles.total}>{score(history)}</p>
+          <button type="button" className={styles.quiet} onClick={(e) => !doubled(e.timeStamp) && send()}>
             Send your score to a friend
           </button>
           <p role="status">
@@ -201,8 +231,12 @@ function Game({ n, history, onLooks }: { n: number; history: History; onLooks: (
             {sent === 'by-hand' && 'Copy this into a text:'}
           </p>
           {sent === 'by-hand' && <p className={styles.byHand}>{text}</p>}
-          <p className={styles.next}>There’s a new bird tomorrow.</p>
-          <Collection history={history} />
+          <Collection named={named} />
+          {all && (
+            <button type="button" className={styles.quiet} onClick={onStartOver}>
+              Start over
+            </button>
+          )}
           <p className={styles.credit}>Painted by John James Audubon for The Birds of America.</p>
         </div>
       ) : (
@@ -211,7 +245,9 @@ function Game({ n, history, onLooks }: { n: number; history: History; onLooks: (
             {load === 'loading' && 'Loading the painting.'}
             {load === 'ready' &&
               (looks.length === 0
-                ? 'Tap its name. Each miss is worth less.'
+                ? n === 1
+                  ? 'Tap its name. Each miss is worth less.'
+                  : `Bird ${n} of ${BIRDS.length}. Tap its name.`
                 : `Not ${/^[AEIOU]/.test(missed ?? '') ? 'an' : 'a'} ${missed}. Worth ${POINTS[look]} now.`)}
           </p>
           <div className={styles.names}>
@@ -233,45 +269,50 @@ function Game({ n, history, onLooks }: { n: number; history: History; onLooks: (
   );
 }
 
-/** `day` picks a puzzle by number, for trying them out. The site leaves it off and gets today's. */
-export default function DailyBird({ day }: { day?: number }) {
-  // Null until the browser has said what day it is here.
+export default function GuessTheBird() {
+  // Null until the browser has said which birds were played here.
   const [state, setState] = useState<{ n: number; history: History } | null>(null);
+  const picture = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    let midnight = 0;
-    const load = () => {
-      const n = day ?? puzzleNumber(new Date());
-      // A tab left open overnight moves on to the new bird. On the same day it takes in
-      // guesses made in another tab, but never drops its own if storage is off.
-      setState((s) => {
-        const saved = readHistory();
-        const behind = s?.n === n && (saved[n]?.length ?? 0) < (s.history[n]?.length ?? 0);
-        return behind ? s : { n, history: saved };
-      });
-      const now = new Date();
-      const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-      window.clearTimeout(midnight);
-      midnight = window.setTimeout(load, tomorrow.getTime() - now.getTime() + 1000);
+    const start = () => {
+      const history = readHistory();
+      setState({ n: progress(history).upTo, history });
     };
-    load();
-    document.addEventListener('visibilitychange', load);
-    window.addEventListener('focus', load);
-    window.addEventListener('storage', load);
-    return () => {
-      window.clearTimeout(midnight);
-      window.removeEventListener('focus', load);
-      document.removeEventListener('visibilitychange', load);
-      window.removeEventListener('storage', load);
-    };
-  }, [day]);
+    // Take in guesses made in another tab, so a bird can't be played twice.
+    const sync = () => setState((s) => s && { ...s, history: readHistory() });
+    start();
+    window.addEventListener('storage', sync);
+    return () => window.removeEventListener('storage', sync);
+  }, []);
 
   if (!state) return <div className={styles.game}><div className={styles.picture} /></div>;
 
-  const save = (looks: Looks) => {
-    const history = { ...state.history, [state.n]: looks };
-    writeHistory(history);
-    setState({ ...state, history });
+  const { n, history } = state;
+  const show = (to: History) => {
+    setState({ n: progress(to).upTo, history: to });
+    window.scrollTo(0, 0);
+    // The button just pressed is gone, so move focus to the new painting.
+    requestAnimationFrame(() => picture.current?.focus({ preventScroll: true }));
   };
-  return <Game key={state.n} n={state.n} history={state.history} onLooks={save} />;
+  const save = (looks: Looks) => {
+    const to = { ...history, [n]: looks };
+    writeHistory(to);
+    setState({ n, history: to });
+  };
+  const startOver = () => {
+    writeHistory({});
+    show({});
+  };
+  return (
+    <Game
+      key={n}
+      n={n}
+      history={history}
+      picture={picture}
+      onLooks={save}
+      onNext={() => show(history)}
+      onStartOver={startOver}
+    />
+  );
 }

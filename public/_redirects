@@ -1,0 +1,2 @@
+/daily /guess 301
+/daily/* /guess/:splat 301

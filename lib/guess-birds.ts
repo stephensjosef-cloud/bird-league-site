@@ -1,4 +1,4 @@
-// The birds in the daily puzzle, one a day in this order, starting over after the last.
+// The birds in the guessing game, in the order everyone plays them.
 //
 // The paintings are John James Audubon's, from the small-size "The Birds of
 // America", the edition printed and coloured by J. T. Bowen in Philadelphia.
@@ -6,16 +6,17 @@
 // Libraries' 1871 copy, marked "Not in copyright". The yellowed paper was
 // lightened and the printed figure numbers taken out.
 //
-// Painting 1 is public/daily/01.webp, with its small copy 01-s.webp. Files are
+// Painting 1 is public/guess/01.webp, with its small copy 01-s.webp. Files are
 // numbered so an address never gives the bird away.
 //
-// Add birds only at the END. A bird's place in this list is its day and its file.
+// Add birds only at the END. A bird's place in this list is its file, and how a
+// phone remembers which birds it has played.
 // Facts come from allaboutbirds.org.
 
 /** A square part of the painting. All three are fractions of its side; x and y are the top left. */
 export type Box = { x: number; y: number; w: number };
 
-export type DailyBird = {
+export type Bird = {
   id: string;
   name: string;
   /** What it has in common with other birds. Picks the wrong names offered beside it. */
@@ -29,7 +30,7 @@ export type DailyBird = {
   seen: string;
 };
 
-export const BIRDS: DailyBird[] = [
+export const BIRDS: Bird[] = [
   {
     id: 'gray-owl', name: 'Great Gray Owl', like: 'owl raptor brown', shows: 'brown black-white',
     closeUp: { x: 0.275, y: 0.585, w: 0.190 },

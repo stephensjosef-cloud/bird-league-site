@@ -114,6 +114,14 @@ const BIRDER_TOOLS: { title: string; body: string; src: string; w: number; h: nu
     h: 240,
     href: '/export',
   },
+  {
+    title: 'Guess the bird',
+    body: 'Name painted birds from a close-up, at birdleague.app/guess.',
+    src: '/landing/step-magnifier.png',
+    w: 244,
+    h: 240,
+    href: '/guess',
+  },
 ];
 
 // App screenshots. Empty until the App Store screenshots are added: drop the
@@ -132,7 +140,7 @@ const CONSERVATION: { name: string; host: string; href: string }[] = [
 const NAV_LINKS: { href: string; label: string }[] = [
   { href: '#how', label: 'How to play' },
   { href: '#birders', label: 'For birders' },
-  { href: '/daily', label: 'Daily bird' },
+  { href: '/guess', label: 'Guess the bird' },
   { href: '/merch', label: 'Shirts' },
   { href: '#about', label: 'About' },
   { href: '#contact', label: 'Contact' },
@@ -580,36 +588,6 @@ export default function BirdLeagueLanding() {
         </div>
       </section>
 
-      {/* The daily bird puzzle */}
-      <section style={{ padding: '36px 20px 0', background: PAPER }}>
-        <Link
-          href="/daily"
-          className="conservation-card"
-          style={{
-            ...card,
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 18,
-            maxWidth: 560,
-            margin: '0 auto',
-            padding: 14,
-          }}
-        >
-          <Image
-            src="/landing/daily-bird.jpg"
-            alt=""
-            width={480}
-            height={480}
-            style={{ width: 'clamp(112px,32vw,150px)', height: 'auto', flex: 'none', borderRadius: 12 }}
-          />
-          <span style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <span style={{ ...cardTitle, lineHeight: 1.2 }}>Which bird is this?</span>
-            <span style={{ ...cardBody, lineHeight: 1.45 }}>One painted bird a day. Name it from a close-up.</span>
-            <span style={{ fontSize: 15, fontWeight: 700, color: CORAL_BUTTON }}>Play today’s bird</span>
-          </span>
-        </Link>
-      </section>
-
       {/* What a bird is worth */}
       <section style={{ padding: 'clamp(64px,10vw,110px) 24px', background: PAPER }}>
         <div
@@ -889,17 +867,18 @@ export default function BirdLeagueLanding() {
             <h2 style={sectionHeading}>For birders</h2>
             <p style={sectionSub}>The game sits on top of a real birding log.</p>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: 16 }}>
+          {/* The cards stretch to fill their row, so five of them never leave a gap. */}
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16 }}>
             {BIRDER_TOOLS.map((tool) => (
-              <div key={tool.title} style={card}>
+              <div key={tool.title} style={{ ...card, flex: '1 1 300px' }}>
                 <Image src={tool.src} alt="" width={tool.w} height={tool.h} style={{ height: 56, width: 'auto', alignSelf: 'flex-start' }} />
                 <h3 style={cardTitle}>{tool.title}</h3>
                 <p style={cardBody}>
                   {tool.href ? (
                     <>
-                      {tool.body.replace(/ at birdleague\.app\/export\.$/, ' at ')}
+                      {tool.body.replace(`birdleague.app${tool.href}.`, '')}
                       <Link href={tool.href} style={{ fontWeight: 600 }}>
-                        birdleague.app/export
+                        birdleague.app{tool.href}
                       </Link>
                       .
                     </>

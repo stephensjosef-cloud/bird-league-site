@@ -11,6 +11,9 @@
   "workers_dev": true, // the test address
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "durable_objects": {
+    // New code reaches the invite pages at once. Left to itself Cloudflare waits up to five minutes, and until then
+    // they ask for files that the new build no longer has.
+    "code_update_strategy": { "mode": "immediate" },
     "bindings": [
       { "name": "SITE", "class_name": "SiteServer" },
       { "name": "FIRST_BIRD_COUNT", "class_name": "FirstBird" }, // the count behind /firstbird

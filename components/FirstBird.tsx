@@ -314,6 +314,9 @@ type Props = {
   env?: InstallEnv;
 };
 
+/** No two alike, and nothing about who made it. */
+const randomWord = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (n) => n.toString(16).padStart(2, '0')).join('');
+
 export default function FirstBird({ now: fixedNow, env = readInstallEnv() }: Props) {
   const [now, setNow] = useState<Date | null>(null);
   const [practice, setPractice] = useState(false);
@@ -331,10 +334,20 @@ export default function FirstBird({ now: fixedNow, env = readInstallEnv() }: Pro
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [byHand, setByHand] = useState('');
   const [undo, setUndo] = useState<string | null>(null);
   const addedAt = useRef(0);
+  // The bird being added and a random word that goes with it, the same one until the answer is in.
+  const trying = useRef({ what: '', tap: '' });
+  const backToWhole = useRef(0);
   const mapTop = useRef<HTMLDivElement>(null);
   const done = useRef<HTMLHeadingElement>(null);
+
+  /** What the map shows. Whoever picks something else keeps it: the map no longer goes back by itself. */
+  const show = useCallback((code: string | null) => {
+    window.clearTimeout(backToWhole.current);
+    setView(code);
+  }, []);
 
   const readPlace = useCallback(async (place: string): Promise<PlaceBoard | null> => {
     try {
@@ -372,12 +385,12 @@ export default function FirstBird({ now: fixedNow, env = readInstallEnv() }: Pro
       if (linked && isKnownPlace(linked)) {
         setRegion(regionOf(linked));
         if (linked !== regionOf(linked)) setLocal(linked);
-        setView(regionOf(linked));
+        show(regionOf(linked));
         void pickPlace(linked);
       }
     };
     open();
-  }, [fixedNow, pickPlace, readPlace]);
+  }, [fixedNow, pickPlace, readPlace, show]);
 
   // A page left open overnight opens at midnight by itself.
   useEffect(() => {
@@ -461,11 +474,14 @@ export default function FirstBird({ now: fixedNow, env = readInstallEnv() }: Pro
     }
     setSending(true);
     setError(null);
+    const what = `${bird} ${place}`;
+    if (trying.current.what !== what) trying.current = { what, tap: randomWord() };
+    const { tap } = trying.current;
     try {
       const answer = await fetch(API, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ bird, place }),
+        body: JSON.stringify({ bird, place, tap }),
       });
       const result = (await answer.json()) as AddAnswer;
       if (!result.ok) {
@@ -474,6 +490,7 @@ export default function FirstBird({ now: fixedNow, env = readInstallEnv() }: Pro
       }
       const added: Mine = { bird, place, other: mine !== null };
       addedAt.current = Date.now();
+      trying.current = { what: '', tap: '' };
       setMine(added);
       setUndo(result.undo);
       if (!mine) keepMine(added);
@@ -483,9 +500,10 @@ export default function FirstBird({ now: fixedNow, env = readInstallEnv() }: Pro
       setPicked(null);
       setAdding(false);
       setCopied(false);
+      setByHand('');
       if (place !== ELSEWHERE) {
-        setView(region);
-        window.setTimeout(() => setView(null), STAY_LOCAL_MS);
+        show(region);
+        backToWhole.current = window.setTimeout(() => setView(null), STAY_LOCAL_MS);
       }
       scrollToMap();
       window.setTimeout(() => done.current?.focus({ preventScroll: true }), 0);
@@ -542,7 +560,7 @@ export default function FirstBird({ now: fixedNow, env = readInstallEnv() }: Pro
         await navigator.clipboard.writeText(`${text} ${url}`);
         setCopied(true);
       } catch {
-        // Nothing to copy with either.
+        setByHand(`${text} ${url}`);
       }
     }
   };
@@ -570,11 +588,11 @@ export default function FirstBird({ now: fixedNow, env = readInstallEnv() }: Pro
 
   /** A tap on the whole map opens a state; a tap inside one opens a light. */
   const tapMap = (tapped: string) => {
-    if (!view) setView(regionOf(tapped));
+    show(view ?? regionOf(tapped));
     void pickPlace(tapped);
   };
   const wholeMap = () => {
-    setView(null);
+    show(null);
     setPicked(null);
   };
 
@@ -683,7 +701,7 @@ export default function FirstBird({ now: fixedNow, env = readInstallEnv() }: Pro
                   setLocal('');
                   setError(null);
                   setPicked(null);
-                  setView(code && code !== ELSEWHERE ? code : null);
+                  show(code && code !== ELSEWHERE ? code : null);
                 }}
                 onLocal={(id) => {
                   setLocal(id);
@@ -728,6 +746,11 @@ export default function FirstBird({ now: fixedNow, env = readInstallEnv() }: Pro
               <button type="button" className={styles.primary} onClick={share}>
                 {copied ? 'Copied' : 'Share it'}
               </button>
+              {byHand && (
+                <p role="status" className={styles.byHand}>
+                  <span>Copy this into a text:</span> {byHand}
+                </p>
+              )}
               {phase === 'open' && !paused && (
                 <button type="button" className={styles.textButton} onClick={again}>
                   Add someone else’s first bird
@@ -767,7 +790,7 @@ export default function FirstBird({ now: fixedNow, env = readInstallEnv() }: Pro
                     : regions.slice(0, 8).map(([code, n]) => [code, regionName(code), n])
                 }
                 onRow={(id) => {
-                  setView(regionOf(id));
+                  show(regionOf(id));
                   void pickPlace(id);
                   scrollToMap();
                 }}

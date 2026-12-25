@@ -53,7 +53,10 @@ check('a bird from elsewhere counts', (await add({ bird: 'Mallard', place: 'else
 const wrong = await add({ bird: 'Snowy Owl', place: 'CA-097' });
 const back = await add({ undo: wrong.undo });
 check('a wrong bird is taken back', back.ok === true && back.board.total === wrong.board.total - 1, back);
-check('only once', (await add({ undo: wrong.undo })).error === 'too_late');
+check('only once, however often it is asked', (await add({ undo: wrong.undo })).board?.total === back.board.total);
+const tap = `test-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+const once = await add({ bird: 'Snowy Owl', place: 'CA-097', tap });
+check('a tap sent twice is one bird', (await add({ bird: 'Snowy Owl', place: 'CA-097', tap })).board?.total === once.board?.total, once);
 check('and not with a made-up pass', (await add({ undo: `${wrong.undo.split('.')[0]}.AAAA` })).error === 'bad');
 
 for (const [name, body, headers, status] of [

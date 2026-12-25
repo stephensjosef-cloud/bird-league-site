@@ -149,7 +149,8 @@ export class RaceBoard extends DurableObject<RaceEnv> {
   }
 
   deal(sender: string, given: string | null): Dealt | Refused {
-    if (!this.allow('deal', sender, PER_DAY, true) || !this.allow('deal', sender, PER_HOUR)) return refused('too_many');
+    // The hour first: a try it turns down uses up none of the day.
+    if (!this.allow('deal', sender, PER_HOUR) || !this.allow('deal', sender, PER_DAY, true)) return refused('too_many');
     const now = Date.now();
     const left = BIRDS.map((_, i) => i + 1);
     const birds = Array.from({ length: RACE_BIRDS }, () => left.splice(randomInt(left.length), 1)[0]);
@@ -360,17 +361,19 @@ export async function raceAnswer(request: Request, env: RaceEnv): Promise<Respon
       if (answer.best) kept.delete(name);
       return json(answer);
     }
+    // Someone who raced before midnight, or started just before it, still has to sign the launch board.
+    const unsignedLaunch = async () => current === AFTER && Date.now() < SETTLES_AT && player !== null && (await board(LAUNCH).unsigned(player));
     if (asked.do === 'sign') {
       if (!player) return refuse('bad');
-      // Someone who started just before midnight and finished just after signs the launch board.
-      const last = current === AFTER && Date.now() < SETTLES_AT && (await board(LAUNCH).unsigned(player));
+      const last = await unsignedLaunch();
       const answer = (await board(last ? LAUNCH : current).putLetters(player, String(asked.letters), senderOf(request, 3))) as Seen | Refused;
       if (!answer.ok) return refuse(answer.error);
       kept.delete(current);
-      return json(answer);
+      return json(last ? { ...answer, first: null } : answer); // the code waits until the last times are in
     }
     if (asked.do === 'me') {
       const others = (Array.isArray(asked.others) ? asked.others : []).filter(isPlayer).slice(0, OTHERS);
+      if (await unsignedLaunch()) return json({ ...((await board(LAUNCH).me(player, [])) as Seen), first: null });
       const seen = (await board(current).me(player, others)) as Seen;
       if (current !== AFTER) return json(seen);
       // Once it is over, the prize is the launch winner's and nobody else's.

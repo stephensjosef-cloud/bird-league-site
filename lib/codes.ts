@@ -1,4 +1,4 @@
-import { fetchLeagueInvitePreview, type LeagueInvitePreview } from '@/lib/supabase';
+import { fetchDuelPreview, fetchLeagueInvitePreview, type DuelPreview, type LeagueInvitePreview } from '@/lib/supabase';
 
 // Code checks and the league invite read, shared by the /join and /d pages and
 // their link preview images, so a page and its picture read the same data.
@@ -26,6 +26,16 @@ export function normalizeDuelCode(raw: string): string | null {
   c = c.trim().toUpperCase();
   return /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{8}$/.test(c) ? c : null;
 }
+
+/** The duel code from a /d path and its preview. A bad code never reaches the database. */
+export async function loadDuel(raw: string): Promise<{ code: string | null; preview: DuelPreview | null }> {
+  const code = normalizeDuelCode(raw);
+  if (!code) return { code: null, preview: UNKNOWN_DUEL };
+  return { code, preview: await fetchDuelPreview(code) };
+}
+const UNKNOWN_DUEL: DuelPreview = {
+  challenger_name: null, avatar_key: null, species_count: 0, points: 0, expires_at: null, status: 'not_found',
+};
 
 /** The league code from a /join path and its preview. A bad code never reaches the database. */
 export async function loadLeagueInvite(

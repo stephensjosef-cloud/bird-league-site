@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { CSSProperties } from 'react';
-import { normalizeDuelCode as normalizeCode } from '@/lib/codes';
+import { loadDuel } from '@/lib/codes';
 import { installLink, type InstallLink } from '@/lib/install';
 import { recruiterFrom, withRecruiter } from '@/lib/recruiter';
-import { fetchDuelPreview, type DuelPreview } from '@/lib/supabase';
 import AndroidLine from '@/components/AndroidLine';
 import SiteFrame from '@/components/SiteFrame';
+import { letters } from '@/lib/letters';
 
 // The duel invite landing page.
 //
@@ -26,7 +26,7 @@ import SiteFrame from '@/components/SiteFrame';
 // `by` here matters only when someone other than the challenger shared it.
 //
 // Styling follows the landing page idiom: inline CSSProperties, navy #2c4a7c,
-// coral #e8632a, ink #1a1a2e, muted #6b7280.
+// coral #bd4a17, ink #1a1a2e, muted #6b7280.
 
 // Every install button goes where lib/install.ts says: the App Store once it is
 // live, else TestFlight, else an email asking for an invite with the code in it.
@@ -58,7 +58,7 @@ const eyebrow: CSSProperties = {
   fontWeight: 700,
   letterSpacing: '1.4px',
   textTransform: 'uppercase',
-  color: '#e8632a',
+  color: '#bd4a17',
 };
 const heading: CSSProperties = {
   margin: '14px 0 0',
@@ -67,6 +67,7 @@ const heading: CSSProperties = {
   letterSpacing: '-0.5px',
   color: '#1a1a2e',
   lineHeight: 1.2,
+  overflowWrap: 'anywhere',
 };
 const sub: CSSProperties = {
   margin: '12px 0 0',
@@ -121,7 +122,7 @@ const cta: CSSProperties = {
   margin: '28px 0 0',
   padding: '15px 20px',
   borderRadius: 12,
-  background: '#e8632a',
+  background: '#bd4a17',
   color: '#ffffff',
   fontSize: 17,
   fontWeight: 700,
@@ -152,16 +153,19 @@ const footer: CSSProperties = {
 };
 
 function initial(name: string | null): string {
-  const t = (name ?? '').trim();
-  return t ? t[0].toUpperCase() : '?';
+  return letters((name ?? '').trim())[0]?.toUpperCase() ?? '?';
 }
 
-/** Whole days remaining, floored at zero. Null when there is no deadline. */
-function daysLeft(expiresAt: string | null): number | null {
-  if (!expiresAt) return null;
-  const ms = new Date(expiresAt).getTime() - Date.now();
+/** How long is left, never more than there is: "2 days", "5 hours", "less than an hour". Null when there is no deadline. */
+function timeLeft(expiresAt: string | null): string | null {
+  const ms = expiresAt ? new Date(expiresAt).getTime() - Date.now() : NaN;
   if (Number.isNaN(ms)) return null;
-  return Math.max(0, Math.ceil(ms / 86_400_000));
+  // A challenge sent a minute ago has three days, not two.
+  const hours = Math.floor(ms / 3_600_000);
+  const days = Math.floor((hours + 1) / 24);
+  if (days >= 1) return days === 1 ? '1 day' : `${days} days`;
+  if (hours >= 1) return hours === 1 ? '1 hour' : `${hours} hours`;
+  return 'less than an hour';
 }
 
 export async function generateMetadata({
@@ -170,7 +174,7 @@ export async function generateMetadata({
   params: Promise<{ code: string }>;
 }): Promise<Metadata> {
   const { code } = await params;
-  const preview = await fetchDuelPreview(code);
+  const { preview } = await loadDuel(code);
   const who = preview?.challenger_name;
 
   const title = who ? `${who} challenged you to a duel` : 'A Bird League duel';
@@ -244,8 +248,7 @@ export default async function DuelInvitePage({
 }) {
   const { code } = await params;
   const by = recruiterFrom(await searchParams);
-  const preview: DuelPreview | null = await fetchDuelPreview(code);
-  const openCode = normalizeCode(code);
+  const { code: openCode, preview } = await loadDuel(code);
   const install = installLink(
     { type: 'duel', code: openCode, challengerName: preview?.challenger_name ?? null },
     'Get it on the App Store to accept',
@@ -315,7 +318,7 @@ export default async function DuelInvitePage({
   }
 
   const name = preview.challenger_name ?? 'A birder';
-  const left = daysLeft(preview.expires_at);
+  const left = timeLeft(preview.expires_at);
 
   return (
     <Shell>
@@ -354,15 +357,7 @@ export default async function DuelInvitePage({
         straight to the challenge.
       </p>
 
-      {left !== null && (
-        <p style={fine}>
-          {left === 0
-            ? 'This challenge expires today.'
-            : left === 1
-              ? 'This challenge expires in 1 day.'
-              : `This challenge expires in ${left} days.`}
-        </p>
-      )}
+      {left && <p style={fine}>This challenge expires in {left}.</p>}
     </Shell>
   );
 }

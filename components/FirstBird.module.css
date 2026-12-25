@@ -15,6 +15,8 @@
 .columns { max-width: 560px; margin: -56px auto 0; padding: 0 16px 56px; display: flex; flex-direction: column; gap: 16px; }
 .card { box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; padding: 22px 20px; background: #ffffff; border-radius: 20px; box-shadow: 0 8px 28px rgba(26, 26, 46, 0.12); }
 .cardTitle { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.4px; line-height: 1.2; text-wrap: balance; outline: none; }
+.byHand { margin: 0; padding: 12px; border: 1px solid #7b88a3; border-radius: 10px; font-size: 16px; line-height: 1.5; color: #1a1a2e; user-select: all; overflow-wrap: anywhere; }
+.byHand span { display: block; font-size: 15px; color: #4c5362; user-select: none; }
 .body { margin: 0; font-size: 16px; line-height: 1.55; color: #4c5362; text-wrap: pretty; }
 
 .field { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
@@ -49,7 +51,7 @@ select.input { appearance: none; padding-right: 40px; background: #ffffff url("d
 .stores p { margin: 0; font-size: 16px; font-weight: 600; color: #1a1a2e; }
 
 .page button:focus-visible, .page a:focus-visible, .input:focus-visible { outline: 3px solid #e8632a; outline-offset: 2px; }
-.page .chosen .textButton:focus-visible { outline: 2px solid #7b88a3; }
+.page .chosen .textButton:focus-visible { outline: 2px solid #7b88a3; border-radius: 8px; }
 
 @media (min-width: 880px) {
   .sky { padding-top: 48px; }

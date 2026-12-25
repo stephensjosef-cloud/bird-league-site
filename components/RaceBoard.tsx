@@ -37,8 +37,9 @@ function Countdown({ left }: { left: NonNullable<ReturnType<typeof timeLeft>> | 
     ['min', left?.minutes],
     ['sec', left?.seconds],
   ];
+  const aloud = left && `${left.days} ${left.days === 1 ? 'day' : 'days'} and ${left.hours} ${left.hours === 1 ? 'hour' : 'hours'} left`;
   return (
-    <div className={styles.countdown} role="timer" aria-label={left && `${left.days} days and ${left.hours} hours left`}>
+    <div className={styles.countdown} role="timer" aria-label={aloud}>
       {parts.map(([unit, n]) => (
         <span key={unit} aria-hidden>
           <b>{n === undefined ? '–' : String(n).padStart(unit === 'days' ? 1 : 2, '0')}</b>
@@ -138,7 +139,7 @@ export function RaceCorner() {
   const [at, setAt] = useState<Standing | null>();
   useEffect(() => {
     let gone = false;
-    load().then((answer) => !gone && setAt(answer));
+    load().then((answer) => !gone && setAt(answer && { me: null, first: null, ...answer }));
     return () => {
       gone = true;
     };

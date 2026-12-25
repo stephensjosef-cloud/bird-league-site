@@ -4,7 +4,7 @@ import type { CSSProperties } from 'react';
 // /league/[id] and /pecking-order. They are built like /clan/[key]: on an
 // iPhone with Bird League installed iOS opens the app and the page never
 // renders; everyone else gets "Open in Bird League" and the install button.
-// Inline CSSProperties, navy #2c4a7c, coral #e8632a, ink #1a1a2e, muted
+// Inline CSSProperties, navy #2c4a7c, coral #bd4a17, ink #1a1a2e, muted
 // #6b7280, as the invite pages.
 
 export const wrap: CSSProperties = {
@@ -32,7 +32,7 @@ export const eyebrow: CSSProperties = {
   fontWeight: 700,
   letterSpacing: '1.4px',
   textTransform: 'uppercase',
-  color: '#e8632a',
+  color: '#bd4a17',
 };
 export const heading: CSSProperties = {
   margin: '14px 0 0',
@@ -54,7 +54,7 @@ export const cta: CSSProperties = {
   margin: '28px 0 0',
   padding: '15px 20px',
   borderRadius: 12,
-  background: '#e8632a',
+  background: '#bd4a17',
   color: '#ffffff',
   fontSize: 17,
   fontWeight: 700,

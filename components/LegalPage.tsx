@@ -71,7 +71,7 @@ export default function LegalPage({
   return (
     <SiteFrame page={ADDRESS[title]} sticky>
       <div style={{ width: '100%', maxWidth: 680, margin: '0 auto', padding: '0 20px 64px', boxSizing: 'border-box' }}>
-        <header
+        <div
           style={{
             padding: '40px 0 24px',
             borderBottom: '3px solid #e8632a',
@@ -91,11 +91,11 @@ export default function LegalPage({
             {title}
           </h1>
           <p style={{ fontSize: 15, color: '#6b7280', margin: 0 }}>{meta}</p>
-        </header>
+        </div>
 
         <main>{children}</main>
 
-        <footer
+        <div
           style={{
             marginTop: 48,
             paddingTop: 20,
@@ -105,7 +105,7 @@ export default function LegalPage({
           }}
         >
           {footer}
-        </footer>
+        </div>
       </div>
     </SiteFrame>
   );

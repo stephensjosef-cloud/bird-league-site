@@ -1,4 +1,5 @@
 import { ImageResponse } from 'next/og';
+import { letters } from '@/lib/letters';
 import { LOGO_PNG } from '@/lib/og-logo';
 import type { DuelPreview, LeagueInvitePreview } from '@/lib/supabase';
 
@@ -31,19 +32,49 @@ export type OgCardProps = {
 
 /** Shortens a name that would run off the card. */
 export function clip(text: string, max: number): string {
-  const t = text.trim().replace(/\s+/g, ' ');
-  return t.length > max ? `${t.slice(0, max - 1).trimEnd()}...` : t;
+  const all = letters(text.trim().replace(/\s+/g, ' '));
+  return all.length > max ? `${all.slice(0, max - 1).join('').trimEnd()}...` : all.join('');
 }
 
 function titleSize(title: string): number {
-  const n = title.length;
+  const n = letters(title).length;
   if (n <= 14) return 80;
   if (n <= 19) return 66;
   if (n <= 30) return 56;
   return 46;
 }
 
-export async function ogCard({ eyebrow, title, lines = [], action }: OgCardProps): Promise<ImageResponse> {
+/** The words without emoji, which are drawn from pictures that another company's server has to send. */
+const plain = (text: string) => text.replace(/[\p{Extended_Pictographic}\p{Emoji_Modifier}\u{1F1E6}-\u{1F1FF}\u200D\uFE0F\u20E3]/gu, '').replace(/\s+/g, ' ').trim();
+
+/**
+ * The picture, finished. Some names can't be drawn: an emoji whose picture can't be fetched, or letters the
+ * library can't join up (some Arabic ones). Then it is drawn without the emoji, and after that without the
+ * name, so a link never goes out with no picture.
+ */
+export async function ogCard(words: OgCardProps): Promise<Response> {
+  const { eyebrow, title, lines, action } = words;
+  const tries: OgCardProps[] = [
+    words,
+    { eyebrow, title: plain(title) || 'Bird League', lines: lines?.map(plain), action },
+    { eyebrow, title: 'Bird League', lines: ['Fantasy birding. Real birds.'], action },
+  ];
+  for (const [i, card] of tries.entries()) {
+    try {
+      return await finished(draw(card));
+    } catch (error) {
+      console.error(`link picture ${i + 1} not drawn`, error);
+    }
+  }
+  throw new Error('no link picture could be drawn');
+}
+
+/** A picture is drawn while it is sent, so what goes wrong shows only when all of it has been read. */
+async function finished(picture: ImageResponse): Promise<Response> {
+  return new Response(await picture.arrayBuffer(), { headers: picture.headers });
+}
+
+function draw({ eyebrow, title, lines = [], action }: OgCardProps): ImageResponse {
   const size = titleSize(title);
 
   return new ImageResponse(
@@ -185,12 +216,12 @@ export async function ogCard({ eyebrow, title, lines = [], action }: OgCardProps
 }
 
 /** The card the home page, /support and /privacy share. */
-export function homeCard(): Promise<ImageResponse> {
+export function homeCard(): Promise<Response> {
   return ogCard({ title: 'Bird League', lines: ['Fantasy birding. Real birds.'] });
 }
 
 /** An open league invite (signing up or on hold), or a seat to take over. Anything else is the neutral card. */
-export function leagueInviteCard(preview: LeagueInvitePreview | null): Promise<ImageResponse> {
+export function leagueInviteCard(preview: LeagueInvitePreview | null): Promise<Response> {
   if (!preview?.success || !preview.league_name) return neutralInviteCard();
 
   const name = clip(preview.league_name, 48);
@@ -211,7 +242,7 @@ export function leagueInviteCard(preview: LeagueInvitePreview | null): Promise<I
 }
 
 /** An open duel challenge. Accepted, declined, expired or unknown is the neutral card. */
-export function duelCard(preview: DuelPreview | null): Promise<ImageResponse> {
+export function duelCard(preview: DuelPreview | null): Promise<Response> {
   if (!preview || preview.status !== 'pending') return neutralInviteCard();
 
   const who = clip(preview.challenger_name ?? 'A birder', 22);
@@ -226,6 +257,6 @@ export function duelCard(preview: DuelPreview | null): Promise<ImageResponse> {
 }
 
 /** What a dead, unknown or finished invite or duel link shows. Never an error. */
-export function neutralInviteCard(): Promise<ImageResponse> {
+export function neutralInviteCard(): Promise<Response> {
   return ogCard({ title: 'Bird League invite', lines: ['Fantasy birding. Real birds.'] });
 }

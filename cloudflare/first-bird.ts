@@ -6,7 +6,7 @@
 //
 //   GET  /api/first-bird              everything the map draws
 //   GET  /api/first-bird?place=CA-097 one county, city, state or province
-//   POST /api/first-bird              {"bird":"House Finch","place":"CA-097"}
+//   POST /api/first-bird              {"bird":"House Finch","place":"CA-097","tap":"<a random word>"}
 //   POST /api/first-bird              {"undo":"<the pass from the answer to an add>"}
 //
 // The test address (workers.dev) and localhost use a separate practice count that
@@ -42,6 +42,8 @@ const PER_CONNECTION = 40;
 const DAILY = 30_000;
 const DAILY_PRACTICE = 1_000;
 const UNDO_FOR = 10 * 60_000;
+/** The last taps it knows, for one that comes again because its answer got lost on the way. */
+const RECENT = 500;
 
 const hourKey = (now: number): number => Number(new Date(now).toISOString().slice(0, 13).replace(/\D/g, ''));
 const dayOf = (hour: number): number => Math.floor(hour / 100);
@@ -57,6 +59,8 @@ export class FirstBird extends DurableObject<FirstBirdEnv> {
   // written down, and gone when the hour turns or the object sleeps.
   private senders = new Map<string, number>();
   private sendersHour = 0;
+  // The random word each of the last taps came with, and the pass its bird got. In memory only, like the senders.
+  private recent = new Map<string, string>();
 
   constructor(ctx: DurableObjectState, env: FirstBirdEnv) {
     super(ctx, env);
@@ -151,10 +155,20 @@ export class FirstBird extends DurableObject<FirstBirdEnv> {
     return JSON.stringify(this.tally.placeBoard(place));
   }
 
-  add(bird: string, place: string, sender: string, practice: boolean): AddAnswer {
+  add(bird: string, place: string, sender: string, practice: boolean, tap: string | null): AddAnswer {
     this.fresh();
     const now = Date.now();
     const hour = hourKey(now);
+    const answer = (pass: string): AddAnswer => ({
+      ok: true,
+      board: this.tally.board(),
+      here: this.tally.placeBoard(place),
+      undo: `${Buffer.from(pass).toString('base64url')}.${this.sign(pass)}`,
+    });
+    // Tapped again, because the first answer got lost on the way: the bird is on the map already.
+    const word = tap && `${tap} ${place} ${bird}`;
+    const before = word && this.recent.get(word);
+    if (before) return answer(before);
     if (hour !== this.sendersHour) {
       this.senders.clear();
       this.sendersHour = hour;
@@ -170,8 +184,11 @@ export class FirstBird extends DurableObject<FirstBirdEnv> {
     if (!this.change(hour, place, bird, 1)) return { ok: false, error: 'busy' };
     this.senders.set(sender, sent + 1);
     const pass = [now + UNDO_FOR, hour, place, bird, randomBytes(9).toString('base64url')].join('|');
-    const undo = `${Buffer.from(pass).toString('base64url')}.${this.sign(pass)}`;
-    return { ok: true, board: this.tally.board(), here: this.tally.placeBoard(place), undo };
+    if (word) {
+      this.recent.set(word, pass);
+      if (this.recent.size > RECENT) this.recent.delete(this.recent.keys().next().value!);
+    }
+    return answer(pass);
   }
 
   /** Takes back one bird, once, with the pass its own add was given. */
@@ -184,9 +201,9 @@ export class FirstBird extends DurableObject<FirstBirdEnv> {
     if (given.length !== right.length || !timingSafeEqual(given, right)) return { ok: false, error: 'bad' };
     const [until, hour, place, bird, id] = pass.split('|');
     const { sql } = this.ctx.storage;
-    if (Date.now() > Number(until) || sql.exec('SELECT 1 FROM undo WHERE id = ?', id).toArray().length) {
-      return { ok: false, error: 'too_late' };
-    }
+    // Asked again, because the first answer got lost on the way: it is off the map already.
+    if (sql.exec('SELECT 1 FROM undo WHERE id = ?', id).toArray().length) return { ok: true, board: this.tally.board() };
+    if (Date.now() > Number(until)) return { ok: false, error: 'too_late' };
     const done = this.change(Number(hour), place, bird, -1, () => sql.exec('INSERT INTO undo (id) VALUES (?)', id));
     return done ? { ok: true, board: this.tally.board() } : { ok: false, error: 'busy' };
   }
@@ -233,7 +250,7 @@ async function change(request: Request, url: URL, count: DurableObjectStub<First
   if (!request.headers.get('content-type')?.startsWith('application/json')) return refuse('bad', 415);
   if (Number(request.headers.get('content-length') ?? 0) > 400) return refuse('bad', 413);
 
-  let asked: { bird?: unknown; place?: unknown; undo?: unknown } | null = null;
+  let asked: { bird?: unknown; place?: unknown; tap?: unknown; undo?: unknown } | null = null;
   try {
     asked = JSON.parse((await request.text()).slice(0, 400));
   } catch {
@@ -249,7 +266,8 @@ async function change(request: Request, url: URL, count: DurableObjectStub<First
     const now = Date.now();
     if (!practice && now < OPENS_AT) return refuse('not_open', 403);
     if (!practice && now >= CLOSES_AT) return refuse('closed', 403);
-    answer = (await count.add(asked.bird, asked.place, senderOf(request), practice)) as AddAnswer;
+    const tap = typeof asked.tap === 'string' && /^[\w-]{16,40}$/.test(asked.tap) ? asked.tap : null;
+    answer = (await count.add(asked.bird, asked.place, senderOf(request), practice, tap)) as AddAnswer;
   }
   if (!answer.ok) return refuse(answer.error, STATUS[answer.error] ?? 503);
   kept.clear(); // so a reload shows the change

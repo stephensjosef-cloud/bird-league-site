@@ -22,7 +22,7 @@ import SiteFrame from '@/components/SiteFrame';
 // calls from this site and this page needs neither.
 //
 // Styling follows the join page: inline CSSProperties, navy #2c4a7c, coral
-// #e8632a, ink #1a1a2e, muted #6b7280.
+// #bd4a17, ink #1a1a2e, muted #6b7280.
 
 // Every install button goes where lib/install.ts says: the App Store once it is
 // live, else TestFlight, else an email asking for an invite.
@@ -52,7 +52,7 @@ const eyebrow: CSSProperties = {
   fontWeight: 700,
   letterSpacing: '1.4px',
   textTransform: 'uppercase',
-  color: '#e8632a',
+  color: '#bd4a17',
 };
 const heading: CSSProperties = {
   margin: '14px 0 0',
@@ -80,7 +80,7 @@ const cta: CSSProperties = {
   margin: '28px 0 0',
   padding: '15px 20px',
   borderRadius: 12,
-  background: '#e8632a',
+  background: '#bd4a17',
   color: '#ffffff',
   fontSize: 17,
   fontWeight: 700,

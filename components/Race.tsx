@@ -154,7 +154,7 @@ function Track({ run, onTap, onStop }: { run: Running; onTap: (tap: Tap) => void
 const BIRD_NAMES = new Map(Array.from({ length: BIRDS.length }, (_, i) => choices(i + 1)).flat().map((b) => [b.id, b.name]));
 
 /** Three letters for the leaderboard. */
-function Sign({ onSigned }: { onSigned: () => Promise<void> }) {
+function Sign({ onSigned }: { onSigned: (seen: Seen) => void }) {
   const [typed, setTyped] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -164,9 +164,9 @@ function Sign({ onSigned }: { onSigned: () => Promise<void> }) {
     if (typed.length < 3) return setError('It takes three letters.');
     setBusy(true);
     const answer = await ask<Seen>({ do: 'sign', player: player(), letters: typed });
-    if (answer.ok) await onSigned();
-    else setError(answer.error === 'letters' ? ERRORS.letters : 'That didn’t save. Wait a minute and try again.');
     setBusy(false);
+    if (answer.ok) onSigned(answer);
+    else setError(answer.error === 'letters' ? ERRORS.letters : 'That didn’t save. Wait a minute and try again.');
   };
   return (
     <form className={styles.sign} onSubmit={sign}>
@@ -193,13 +193,13 @@ function Sign({ onSigned }: { onSigned: () => Promise<void> }) {
 }
 
 /** Whose times these are, for a phone or a classroom computer that several people race on. */
-function Who({ letters, onSigned, onNew }: { letters: string; onSigned: () => Promise<void>; onNew: () => void }) {
+function Who({ letters, onSigned, onNew }: { letters: string; onSigned: (seen: Seen) => void; onNew: () => void }) {
   const [changing, setChanging] = useState(false);
   if (changing) {
     return (
       <Sign
-        onSigned={async () => {
-          await onSigned();
+        onSigned={(seen) => {
+          onSigned(seen);
           setChanging(false);
         }}
       />
@@ -223,7 +223,7 @@ function Who({ letters, onSigned, onNew }: { letters: string; onSigned: () => Pr
 function Result(props: {
   over: Over;
   at: Standing | null | undefined;
-  onSigned: () => Promise<void>;
+  onSigned: (seen: Seen) => void;
   onAgain: () => void;
   onSend: () => void;
 }) {
@@ -322,13 +322,20 @@ export default function Race() {
   useEffect(() => {
     const running = attempt;
     let gone = false;
-    load().then((answer) => !gone && setStanding(answer));
+    load().then((answer) => !gone && setStanding(answer && { me: null, first: null, ...answer }));
     return () => {
       gone = true;
       running.current++;
     };
   }, []);
-  const refresh = async () => setStanding(await load());
+  /** Reads it all again. When no answer comes, or half of one, what the page knew stays. */
+  const refresh = async () => {
+    const answer = await load();
+    if (answer) setStanding((s) => ({ me: null, first: null, ...s, ...answer }));
+  };
+  // The answer to the letters says all that changed, so nothing has to be asked again. Someone else who
+  // races here can be number 1, and that answer doesn't know them.
+  const signed = ({ me, first, board }: Seen) => setStanding((s) => ({ ...s, ...board, me, first: first ?? s?.first ?? null }));
 
   const stop = (error?: string) => {
     attempt.current++;
@@ -428,7 +435,7 @@ export default function Race() {
           over={phase.over}
           at={standing}
           onAgain={start}
-          onSigned={refresh}
+          onSigned={signed}
           onSend={() => finish(phase.over.run, phase.over.taps)}
         />
       ) : (
@@ -451,11 +458,18 @@ export default function Race() {
           </Link>
         </div>
       )}
+      {/* A time from an earlier visit that never got its letters. */}
+      {phase.at === 'ready' && standing?.me && !standing.me.letters && (
+        <div className={styles.unsigned}>
+          <p>Your best is {timeInWords(standing.me.ms)}.</p>
+          <Sign onSigned={signed} />
+        </div>
+      )}
       {standing?.me?.letters && (
         <Who
           key={standing.me.letters}
           letters={standing.me.letters}
-          onSigned={refresh}
+          onSigned={signed}
           onNew={() => {
             setPlayer('');
             setStanding((s) => s && { ...s, me: null });

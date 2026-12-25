@@ -106,6 +106,8 @@ export default function MerchShop() {
       const url = await checkoutUrl(bag);
       if (url) {
         window.location.assign(url);
+        // If the checkout never opens, the button can be pressed again.
+        window.setTimeout(() => setLeaving(false), 10_000);
         return;
       }
       setProblem('The shop could not fill this bag. Remove any shirt marked sold out, or try fewer of one shirt.');

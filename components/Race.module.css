@@ -21,6 +21,8 @@
 .who b { letter-spacing: 1px; }
 .who span { display: block; }
 
+.unsigned { margin: 22px 0 0; text-align: center; }
+.unsigned > p { margin: 0; font-size: 16px; line-height: 1.5; color: #4d5565; }
 .sign { margin: 16px 0 4px; padding: 16px; border: 1px solid #7b88a3; border-radius: 14px; background: #ffffff; }
 .sign label { font-size: 16px; font-weight: 700; line-height: 1.4; }
 .sign div { display: flex; justify-content: center; gap: 10px; margin-top: 10px; }
@@ -31,9 +33,10 @@
 
 .birds { margin-top: 34px; padding-top: 28px; border-top: 1px solid rgba(44, 74, 124, 0.16); }
 .birds h2 { margin: 0 0 14px; font-size: 18px; font-weight: 800; letter-spacing: -0.3px; text-align: center; }
-.review { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: left; }
+.review { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; text-align: left; }
 .review li { display: flex; align-items: center; gap: 10px; font-size: 14px; line-height: 1.35; color: #4d5565; }
 .review img { width: 64px; height: 64px; flex: none; border-radius: 8px; background: #faf5e6; box-shadow: 0 0 0 1px rgba(26, 26, 46, 0.14); }
+.review span { min-width: 0; overflow-wrap: anywhere; }
 .review b { display: block; color: #1a1a2e; }
 
 .standing { margin-top: 34px; padding-top: 28px; border-top: 1px solid rgba(44, 74, 124, 0.16); }

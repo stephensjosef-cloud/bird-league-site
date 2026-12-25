@@ -65,6 +65,14 @@ async function answerFor(request: Request, env: Env): Promise<Response> {
   // The leaderboard behind /race, with storage of its own too.
   if (pathname === '/api/race') return raceAnswer(request, env);
 
+  // An address that no browser could have written, such as /d/%E0%A4%A. The site's own server trips over it.
+  try {
+    decodeURIComponent(pathname);
+  } catch {
+    url.pathname = '/not-an-address';
+    return env.SITE.get(env.SITE.idFromName('site')).fetch(new Request(url, request));
+  }
+
   // Phones like to capitalise a typed address: /Join/CODE goes to /join/CODE.
   const page = pathname.split('/')[1];
   if (page !== page.toLowerCase()) {

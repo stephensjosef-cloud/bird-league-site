@@ -11,7 +11,7 @@ import { createExportClient, type EbirdExport as ExportData } from '@/lib/supaba
 // makes is listed in lib/supabase-browser.ts; add none here.
 //
 // Styling follows /join and /d: inline CSSProperties, navy #2c4a7c, coral
-// #e8632a, ink #1a1a2e, muted #6b7280.
+// #bd4a17, ink #1a1a2e, muted #6b7280.
 
 const card: CSSProperties = {
   width: '100%',
@@ -28,7 +28,7 @@ const eyebrow: CSSProperties = {
   fontWeight: 700,
   letterSpacing: '1.4px',
   textTransform: 'uppercase',
-  color: '#e8632a',
+  color: '#bd4a17',
   textAlign: 'center',
 };
 const heading: CSSProperties = {
@@ -73,7 +73,7 @@ const cta: CSSProperties = {
   padding: '15px 20px',
   borderRadius: 12,
   border: 'none',
-  background: '#e8632a',
+  background: '#bd4a17',
   color: '#ffffff',
   fontSize: 17,
   fontWeight: 700,

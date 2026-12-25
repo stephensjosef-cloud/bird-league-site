@@ -7,7 +7,8 @@ DTSTAMP:20261223T000000Z
 DTSTART:20270101T080000
 DTEND:20270101T083000
 SUMMARY:First bird of 2027
-DESCRIPTION:Add the first bird you see or hear: https://birdleague.app/firstbird
+DESCRIPTION:Add the first bird you see or hear: 
+ https://birdleague.app/firstbird
 URL:https://birdleague.app/firstbird
 BEGIN:VALARM
 ACTION:DISPLAY

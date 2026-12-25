@@ -1,6 +1,5 @@
-import { normalizeDuelCode } from '@/lib/codes';
+import { loadDuel } from '@/lib/codes';
 import { duelCard, OG_CONTENT_TYPE, OG_SIZE } from '@/lib/og';
-import { fetchDuelPreview } from '@/lib/supabase';
 
 // The picture a /d/<CODE> link shows when it is pasted into a message: who
 // sent the challenge, the rules in one line, and the challenger's species and
@@ -17,6 +16,6 @@ export const dynamic = 'force-dynamic';
 
 export default async function Image({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
-  const clean = normalizeDuelCode(code);
-  return duelCard(clean ? await fetchDuelPreview(clean) : null);
+  const { preview } = await loadDuel(code);
+  return duelCard(preview);
 }

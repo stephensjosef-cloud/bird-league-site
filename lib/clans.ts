@@ -21,6 +21,5 @@ export function clanFor(raw: string): { key: string; name: string; tagline: stri
     return null;
   }
   k = k.trim().toLowerCase();
-  const c = CLANS[k];
-  return c ? { key: k, ...c } : null;
+  return Object.hasOwn(CLANS, k) ? { key: k, ...CLANS[k] } : null;
 }

@@ -41,7 +41,8 @@
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .bag { position: sticky; bottom: 0; z-index: 10; margin: 28px -20px 0; background: #ffffff; border-top: 1px solid rgba(44, 74, 124, 0.2); box-shadow: 0 -8px 24px rgba(26, 26, 46, 0.1); }
 .bagInner { padding: 12px 20px calc(14px + env(safe-area-inset-bottom)); }
-.lines { list-style: none; margin: 0; padding: 0; max-height: 128px; overflow-y: auto; }
+/* The shade at an edge says there are more shirts past it. White covers it when there are none. */
+.lines { list-style: none; margin: 0; padding: 0; max-height: 128px; overflow-y: auto; background: linear-gradient(#ffffff 30%, rgba(255, 255, 255, 0)) 0 0 / 100% 36px local, linear-gradient(rgba(255, 255, 255, 0), #ffffff 70%) 0 100% / 100% 36px local, linear-gradient(rgba(44, 74, 124, 0.24), rgba(44, 74, 124, 0)) 0 0 / 100% 12px scroll, linear-gradient(rgba(44, 74, 124, 0), rgba(44, 74, 124, 0.24)) 0 100% / 100% 12px scroll; background-repeat: no-repeat; }
 .line { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 50px; }
 .lineName { font-size: 15px; font-weight: 700; }
 .line .problem { margin: 0; }

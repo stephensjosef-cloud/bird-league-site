@@ -3,7 +3,8 @@
 //
 //   a page is in neither the menu nor the list of pages left out on purpose,
 //   the menu links to a page, or a spot on the home page, that isn't there,
-//   a page in the menu doesn't carry the menu, or carries the wrong address.
+//   a page in the menu doesn't carry the menu, or carries the wrong address,
+//   the list for search engines names a page that asks to stay out of search.
 //
 // It reads lib/site-map.ts as text, so it runs on any version of Node.
 
@@ -30,6 +31,13 @@ for (const href of inMenu) {
   const [page, spot] = href.split('#');
   assert.ok(pages.includes(page), `the menu links to ${href}, and ${page} isn't a page`);
   if (spot) assert.ok(home.includes(`id="${spot}"`), `the menu links to ${href}, and the home page has no id="${spot}"`);
+}
+
+// The list for search engines and what each page asks of them say the same.
+const unsearched = [...map.match(/UNSEARCHED = \[([^\]]*)\]/)[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
+for (const page of inMenu.filter((href) => !href.includes('#'))) {
+  const hidden = /robots: \{ index: false/.test(await read(`app${page === '/' ? '' : page}/page.tsx`));
+  assert.equal(unsearched.includes(page), hidden, `${page} ${hidden ? 'stays out of search and has to be' : 'is open to search and can not be'} in UNSEARCHED in lib/site-map.ts`);
 }
 
 // Which address each page tells the menu it is.

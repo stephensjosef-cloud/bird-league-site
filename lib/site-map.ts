@@ -53,6 +53,14 @@ export const PARTS: Part[] = [
  */
 export const OUTSIDE = ['/d/[code]', '/join/[code]', '/clan/[key]', '/league/[id]', '/pecking-order'];
 
+/** Pages in the menu that ask search engines to leave them out (robots in their page.tsx). */
+const UNSEARCHED = ['/export'];
+
+/** What app/sitemap.ts gives search engines: every page in the menu, once, without the spots on the home page. */
+export const SEARCHABLE = PARTS.flatMap((part) => [part.href, ...part.pages.map((p) => p.href)]).filter(
+  (href) => !href.includes('#') && !UNSEARCHED.includes(href),
+);
+
 /** Which part of the site a page is in, or undefined for a page outside the menu. */
 export function partOf(page: string): Part | undefined {
   return PARTS.find((part) => part.href === page || part.pages.some((p) => p.href === page));

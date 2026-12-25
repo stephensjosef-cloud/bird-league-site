@@ -119,7 +119,7 @@ export function RaceBoard({ at, rows }: { at: Standing | null | undefined; rows:
       <h2>Fastest 10 birds</h2>
       {at === null ? (
         <p className={styles.none}>The leaderboard isn’t answering right now.</p>
-      ) : at && top.length === 0 ? (
+      ) : at && top.length === 0 && !at.me ? (
         <p className={styles.none}>No times yet.</p>
       ) : (
         <ol className={styles.list} aria-busy={!at}>
@@ -127,6 +127,8 @@ export function RaceBoard({ at, rows }: { at: Standing | null | undefined; rows:
             <Line key={row.rank} row={row} you={isMe(row)} />
           ))}
           {me && !top.some(isMe) && <Line row={{ rank: me.rank, letters: me.letters!, ms: me.ms }} you />}
+          {/* The first time ever waits for its letters: it is up here already, for the person who raced it. */}
+          {at?.me && !me && top.length === 0 && <Line row={{ rank: at.me.rank, letters: '···', ms: at.me.ms }} you />}
         </ol>
       )}
       {!over && claim}

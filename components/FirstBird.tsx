@@ -766,6 +766,10 @@ export default function FirstBird({ now: fixedNow, env = readInstallEnv() }: Pro
                   {error}
                 </p>
               )}
+              <p className={styles.more}>
+                <a href="/guess">Guess the bird</a>
+                <a href="/merch">Bird shirts</a>
+              </p>
             </section>
           )}
 

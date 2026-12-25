@@ -32,6 +32,8 @@ select.input { appearance: none; padding-right: 40px; background: #ffffff url("d
 .chosen { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 0 14px; border-radius: 12px; background: #eef1f8; font-size: 18px; font-weight: 700; }
 .textButton { align-self: flex-start; min-height: 44px; padding: 0; border: 0; background: none; color: #2c4a7c; font: inherit; font-size: 16px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .chosen .textButton { align-self: center; }
+.more { display: flex; flex-wrap: wrap; column-gap: 28px; margin: 0; padding-top: 6px; border-top: 1px solid #e6e9f1; }
+.more a { display: inline-flex; align-items: center; min-height: 44px; color: #2c4a7c; font-size: 16px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .primary { box-sizing: border-box; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 54px; padding: 10px 20px; border: 0; border-radius: 999px; background: #bd4a17; color: #ffffff; font: inherit; font-size: 17px; font-weight: 700; text-align: center; cursor: pointer; }
 .primary:hover { background: #a8481f; color: #ffffff; }
 .waiting, .waiting:hover { background: #e6e9f1; color: #4c5362; }

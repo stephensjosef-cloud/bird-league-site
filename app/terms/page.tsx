@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <LegalPage title="Terms of Service" meta="Last updated: November 2, 2026" footer={<>
+    <LegalPage title="Terms of Service" meta="Last updated: December 26, 2026" footer={<>
       <p style={{ margin: '0 0 8px' }}>
         These terms are also shown in full in the Bird League app during signup.
       </p>
@@ -29,7 +29,7 @@ export default function TermsPage() {
       <p style={s.p}>
         By creating an account or using Bird League (&quot;the App&quot;), you agree to be bound by
         these Terms of Service (&quot;Terms&quot;). If you do not agree to these Terms, do not use
-        the App. Bird League is operated by Bird League LLC (&quot;we,&quot; &quot;us,&quot; or
+        the App. Bird League is operated by Josef Stephens (&quot;we,&quot; &quot;us,&quot; or
         &quot;our&quot;).
       </p>
 
@@ -171,10 +171,10 @@ export default function TermsPage() {
 
       <h2 style={s.h2}>11. Limitation of Liability</h2>
       <p style={s.p}>
-        TO THE MAXIMUM EXTENT PERMITTED BY LAW, BIRD LEAGUE LLC, ITS OFFICERS, DIRECTORS, EMPLOYEES,
-        AND AFFILIATES SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR
-        PUNITIVE DAMAGES, INCLUDING BUT NOT LIMITED TO PERSONAL INJURY, PROPERTY DAMAGE, LOST
-        PROFITS, OR DATA LOSS, ARISING FROM OR RELATED TO YOUR USE OF THE APP.
+        TO THE MAXIMUM EXTENT PERMITTED BY LAW, WE AND OUR EMPLOYEES, AGENTS, AND AFFILIATES
+        SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE
+        DAMAGES, INCLUDING BUT NOT LIMITED TO PERSONAL INJURY, PROPERTY DAMAGE, LOST PROFITS, OR
+        DATA LOSS, ARISING FROM OR RELATED TO YOUR USE OF THE APP.
       </p>
       <p style={s.p}>
         OUR TOTAL LIABILITY FOR ANY CLAIM ARISING FROM THESE TERMS OR YOUR USE OF THE APP SHALL NOT
@@ -190,8 +190,8 @@ export default function TermsPage() {
 
       <h2 style={s.h2}>12. Indemnification</h2>
       <p style={s.p}>
-        You agree to indemnify, defend, and hold harmless Bird League LLC and its officers,
-        directors, employees, and agents from any claims, damages, losses, liabilities, and expenses
+        You agree to indemnify, defend, and hold harmless us and our employees and agents from any
+        claims, damages, losses, liabilities, and expenses
         (including reasonable attorneys&apos; fees) arising from your use of the App, your violation
         of these Terms, your violation of any law, or your violation of any rights of a third party.
       </p>
@@ -202,8 +202,7 @@ export default function TermsPage() {
         of law principles. Any disputes arising from these Terms or your use of the App shall be
         resolved through binding arbitration administered by JAMS in San Jose, California, except
         that either party may seek injunctive relief in a court of competent jurisdiction. You agree
-        to waive any right to a jury trial and to participate in a class action lawsuit against Bird
-        League LLC.
+        to waive any right to a jury trial and to participate in a class action lawsuit against us.
       </p>
 
       <h2 style={s.h2}>14. Changes to Terms</h2>

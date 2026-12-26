@@ -34,8 +34,15 @@ export default function MerchShop() {
 
   const load = useCallback(async () => {
     setFailed(false);
+    const shirts = () => loadShirts(MERCH.map((m) => m.handle));
     try {
-      setStock(await loadShirts(MERCH.map((m) => m.handle)));
+      // The shop's first answer sometimes fails and the next one works (seen 2026-12-26), so ask twice before saying so.
+      setStock(
+        await shirts().catch(async () => {
+          await new Promise((done) => setTimeout(done, 800));
+          return shirts();
+        }),
+      );
     } catch {
       setFailed(true);
     }

@@ -1,0 +1,14 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.josef.birdleague",
+      "sha256_cert_fingerprints": [
+        "1F:F8:17:4D:E6:E9:01:CC:C2:EC:06:9D:8D:C7:CF:1C:56:0E:26:BE:68:39:05:61:0B:91:A3:98:6E:09:4A:8C",
+        "C0:CA:60:A1:65:12:EE:E6:85:73:B5:2F:E5:DE:F5:84:55:AE:78:84:82:B1:BC:AA:AC:29:E1:06:91:FA:56:1D",
+        "DD:F0:F4:A4:D1:CE:44:56:A8:B4:5D:DD:14:E3:2E:3E:73:8D:E2:03:7E:C3:DB:3C:F5:CE:E1:E1:02:95:2B:E6"
+      ]
+    }
+  }
+]

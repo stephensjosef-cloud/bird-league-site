@@ -219,7 +219,7 @@ function Game(props: {
             </button>
           )}
           <p className={styles.total}>{score(history)}</p>
-          <button type="button" className={styles.quiet} onClick={(e) => tap(e.timeStamp, send)}>
+          <button type="button" data-count="Share a guess score" className={styles.quiet} onClick={(e) => tap(e.timeStamp, send)}>
             Send your score to a friend
           </button>
           <p role="status">
@@ -255,6 +255,7 @@ function Game(props: {
               <button
                 key={b.id}
                 type="button"
+                data-count="Guess a bird"
                 disabled={load !== 'ready'}
                 aria-disabled={looks.includes(b.id) || undefined}
                 onClick={(e) => looks.includes(b.id) || tap(e.timeStamp, () => take(b.id))}

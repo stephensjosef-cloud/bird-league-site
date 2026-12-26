@@ -271,10 +271,10 @@ function Result(props: {
         </button>
       )}
       {answer && me && !me.letters && <Sign onSigned={onSigned} />}
-      <button type="button" className={game.next} onClick={onAgain}>
+      <button type="button" data-count="Start a race" className={game.next} onClick={onAgain}>
         Race again
       </button>
-      <button type="button" className={game.quiet} onClick={send}>
+      <button type="button" data-count="Share a race time" className={game.quiet} onClick={send}>
         Send your time to a friend
       </button>
       <p role="status">
@@ -450,7 +450,7 @@ export default function Race() {
               {phase.error}
             </p>
           )}
-          <button type="button" className={game.next} onClick={start}>
+          <button type="button" data-count="Start a race" className={game.next} onClick={start}>
             Start
           </button>
           <Link href="/guess" className={styles.practice}>

@@ -95,6 +95,27 @@ checks the rules, and with a practice address after it, the leaderboard too.
 If the page ever comes down, keep the `RaceBoard` class, its binding and the `v3`
 migration in `wrangler.jsonc`, for the reason given under The First Bird count.
 
+## The site's own counter
+
+`components/CountVisit.tsx` is on every page. It tells `/api/count` that a page was opened, what
+kind of link brought the visit, and which buttons were pressed. `cloudflare/count.ts` adds them up
+per day in a Durable Object of its own. It keeps totals and nothing about a person: no cookie, no
+address, no number for a visitor, and only the first word of an address (`/join`, never the code).
+Everything it can count is the list in `lib/count.ts`.
+
+- **Count a new button:** add its label to `BUTTONS` there and `data-count="<label>"` to the
+  button. Links are counted by where they go and need nothing.
+- **Count a post or a flyer:** link to `birdleague.app/?ref=<name>`.
+- **Leave your own phone or computer out:** open `birdleague.app/?count=off` on it once
+  (`?count=on` puts it back).
+- **Read it:** `GET /api/count` with `Authorization: Bearer <the key>`. Only the key's fingerprint
+  is in this repo. The practice count (`workers.dev`, localhost) needs no key.
+- **Stop it at once:** `COUNT` = `off`, a runtime variable.
+
+`npm run test:count` checks the rules, and with a practice address after it, the counter too. If the
+counter ever goes, keep the `SiteCount` class, its binding and the `v4` migration in
+`wrangler.jsonc`, for the reason given under The First Bird count.
+
 ## Hosting on Cloudflare
 
 The same Next.js code, packaged by `@opennextjs/cloudflare` to run on Workers
@@ -115,8 +136,8 @@ How a request is answered (`cloudflare/worker.ts`):
 1. Pages finished at build time (`/`, `/games`, `/guess`, `/race`, `/merch`, `/privacy`, `/support`, `/terms`,
    `/pecking-order`, `/firstbird`) are plain files. `scripts/cloudflare-assets.mjs` puts them there.
 2. The Apple association file is answered by the Worker itself.
-3. `/api/first-bird` is the First Bird count and `/api/race` the race leaderboard, each in a
-   Durable Object of its own.
+3. `/api/first-bird` is the First Bird count, `/api/race` the race leaderboard and `/api/count` the
+   site's own counter, each in a Durable Object of its own.
 4. Everything else (duel, league and clan links, preview pictures, `/export`,
    `/league`) runs the Next.js server inside a Durable Object. The free plan gives
    a plain Worker request 10 ms of processor time, and one preview picture takes

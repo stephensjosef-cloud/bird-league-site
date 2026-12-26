@@ -16,6 +16,7 @@
     "test:export": "node scripts/test-ebird-export-files.mjs",
     "test:firstbird": "node scripts/test-first-bird.mjs",
     "test:race": "node scripts/test-race.mjs",
+    "test:count": "node scripts/test-count.mjs",
     "test:menu": "node scripts/test-menu.mjs"
   },
   "dependencies": {

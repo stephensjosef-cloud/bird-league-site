@@ -17,13 +17,15 @@
     "bindings": [
       { "name": "SITE", "class_name": "SiteServer" },
       { "name": "FIRST_BIRD_COUNT", "class_name": "FirstBird" }, // the count behind /firstbird
-      { "name": "RACE_BOARD", "class_name": "RaceBoard" } // the leaderboard behind /race
+      { "name": "RACE_BOARD", "class_name": "RaceBoard" }, // the leaderboard behind /race
+      { "name": "SITE_COUNT", "class_name": "SiteCount" } // pages opened and buttons pressed
     ]
   },
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["SiteServer"] },
     { "tag": "v2", "new_sqlite_classes": ["FirstBird"] },
-    { "tag": "v3", "new_sqlite_classes": ["RaceBoard"] }
+    { "tag": "v3", "new_sqlite_classes": ["RaceBoard"] },
+    { "tag": "v4", "new_sqlite_classes": ["SiteCount"] }
   ],
   // SUPABASE_URL, SUPABASE_ANON_KEY and APPLE_TEAM_ID are set in the Cloudflare
   // dashboard. This line stops a deploy from wiping them.

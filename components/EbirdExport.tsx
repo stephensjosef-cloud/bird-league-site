@@ -460,6 +460,7 @@ export default function EbirdExport({ url, anonKey }: { url: string; anonKey: st
 
       <button
         type="button"
+        data-count="Download for eBird"
         style={{ ...cta, opacity: !data || birds === 0 || busy || phase === 'loading' ? 0.5 : 1 }}
         disabled={!data || birds === 0 || busy || phase === 'loading'}
         onClick={onDownload}

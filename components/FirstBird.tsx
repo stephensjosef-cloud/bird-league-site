@@ -705,7 +705,7 @@ export default function FirstBird({ now: fixedNow, env = readInstallEnv() }: Pro
                   setError(null);
                 }}
               />
-              <button type="submit" className={ready ? styles.primary : `${styles.primary} ${styles.waiting}`} disabled={sending}>
+              <button type="submit" data-count="Add a first bird" className={ready ? styles.primary : `${styles.primary} ${styles.waiting}`} disabled={sending}>
                 {sending ? 'Adding...' : `Add ${mine ? 'this' : 'my'} ${bird && bird !== UNNAMED ? bird : 'first bird'}`}
               </button>
               {error && (
@@ -740,7 +740,7 @@ export default function FirstBird({ now: fixedNow, env = readInstallEnv() }: Pro
                   {here.birds.length > 1 && <Bars rows={here.birds.slice(0, 5).map(([name, n]) => [name, name, n])} />}
                 </>
               )}
-              <button type="button" className={styles.primary} onClick={share}>
+              <button type="button" data-count="Share a first bird" className={styles.primary} onClick={share}>
                 {copied ? 'Copied' : 'Share it'}
               </button>
               {byHand && (

@@ -198,7 +198,7 @@ export default function MerchShop() {
                   {problem}
                 </p>
               )}
-              <button type="button" className={`btn-cta-orange ${styles.checkout}`} onClick={checkout} disabled={leaving || count > MAX_SHIRTS || bag.some((l) => l.soldOut)}>
+              <button type="button" data-count="Shirt checkout" className={`btn-cta-orange ${styles.checkout}`} onClick={checkout} disabled={leaving || count > MAX_SHIRTS || bag.some((l) => l.soldOut)}>
                 {leaving ? 'Opening checkout' : `Check out · ${money(total)}`}
               </button>
               <p className={styles.plus}>
@@ -380,6 +380,7 @@ function Shirt({
         </button>
         <button
           type="button"
+          data-count="Put a shirt in the bag"
           className={`btn-cta-navy ${styles.add}`}
           disabled={!loaded || soldOut || busy || full}
           onClick={() => {

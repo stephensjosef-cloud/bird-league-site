@@ -17,13 +17,15 @@ import { DurableObject } from 'cloudflare:workers';
 // has to be able to read it for invite links to open the app, so it gets the
 // shortest path there is. Same code as the Next.js route.
 import { GET as appleAppSiteAssociation } from '../app/.well-known/apple-app-site-association/route';
+import { countAnswer, type CountEnv } from './count';
 import { firstBirdAnswer, type FirstBirdEnv } from './first-bird';
 import { raceAnswer, type RaceEnv } from './race';
 
+export { SiteCount } from './count';
 export { FirstBird } from './first-bird';
 export { RaceBoard } from './race';
 
-interface Env extends FirstBirdEnv, RaceEnv {
+interface Env extends CountEnv, FirstBirdEnv, RaceEnv {
   SITE: DurableObjectNamespace<SiteServer>;
 }
 
@@ -64,6 +66,9 @@ async function answerFor(request: Request, env: Env): Promise<Response> {
 
   // The leaderboard behind /race, with storage of its own too.
   if (pathname === '/api/race') return raceAnswer(request, env);
+
+  // The site's own counter: pages opened and buttons pressed, as totals.
+  if (pathname === '/api/count') return countAnswer(request, env);
 
   // An address that no browser could have written, such as /d/%E0%A4%A. The site's own server trips over it.
   try {

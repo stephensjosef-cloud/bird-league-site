@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import LegalPage, { legalStyles as s } from '@/components/LegalPage';
-import { ANDROID_SOON, installLink, LAUNCH_NOTICE, PLAY_LABEL, PLAY_URL, readInstallEnv } from '@/lib/install';
+import { ANDROID_SOON, appStoreUrl, LAUNCH_NOTICE, PLAY_LABEL, PLAY_URL, PREORDER_LABEL, readInstallEnv } from '@/lib/install';
 
 // SOURCE OF RECORD: docs/support.html in the bird-league-app repo.
 // This page mirrors it. It is the target of the App Store support URL, which
@@ -26,9 +26,8 @@ const storeButton = {
 } as const;
 
 export default function SupportPage() {
-  const install = installLink({ type: 'support' }, 'Download on the App Store');
-  // Before launch the App Store link is a 404, so the page says when it opens
-  // instead of offering a button (SITE-LAUNCH-1).
+  // Before launch the App Store page takes pre-orders, so the button says that
+  // and the line under it says when the app opens (PREORDER-1).
   const { appStoreLive: live, playLive } = readInstallEnv();
   return (
     <LegalPage title="Support" meta="Get in, we're going birding" footer={
@@ -42,11 +41,10 @@ export default function SupportPage() {
           has no counterpart in docs/support.html. Where it goes is
           lib/install.ts. */}
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
-        {live ? (
-          <a href={install.href} className="btn-cta-orange" style={storeButton}>
-            {install.label}
-          </a>
-        ) : (
+        <a href={appStoreUrl(null, 'support')} className="btn-cta-orange" style={storeButton}>
+          {live ? 'Download on the App Store' : PREORDER_LABEL}
+        </a>
+        {!live && (
           <p style={{ margin: 0, fontSize: 16, fontWeight: 600, color: '#1a1a2e', flexBasis: '100%' }}>{LAUNCH_NOTICE}</p>
         )}
         {/* Android, by its own switch (SITE-ANDROID-1). */}

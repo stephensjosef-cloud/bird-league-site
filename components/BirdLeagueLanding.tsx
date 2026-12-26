@@ -4,14 +4,13 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState, type CSSProperties } from 'react';
 import SiteFrame from '@/components/SiteFrame';
-import { ANDROID_SOON, appStoreUrl, installLink, PLAY_LABEL, PLAY_URL, readInstallEnv } from '@/lib/install';
+import { ANDROID_SOON, appStoreUrl, installLink, PLAY_LABEL, PLAY_URL, PREORDER_LABEL, readInstallEnv } from '@/lib/install';
 import styles from './BirdLeagueLanding.module.css';
 
 // The home page and the App Store marketing URL (SITE-LAUNCH-1).
 //
 // Two states, from NEXT_PUBLIC_APP_STORE_LIVE (lib/install.ts):
-//   not "1": the hero says when it opens, never a link, because the App Store
-//            page answers 404 until Josef presses Release on Jan 1.
+//   not "1": the hero has a pre-order button and says when it opens (PREORDER-1).
 //   "1":     the hero and the menu show the App Store button.
 // Flipping it needs a redeploy (Next inlines NEXT_PUBLIC_ values at build).
 // Android has its own switch, NEXT_PUBLIC_PLAY_LIVE (SITE-ANDROID-1): until it
@@ -251,7 +250,7 @@ export default function BirdLeagueLanding() {
       className="btn-cta-orange"
       style={{ ...buttonBase, background: CORAL_BUTTON, color: '#ffffff', ...style }}
     >
-      {install.label}
+      {live ? install.label : PREORDER_LABEL}
     </a>
   );
   const playButton = (style: CSSProperties) => (
@@ -343,29 +342,14 @@ export default function BirdLeagueLanding() {
               gap: 14,
             }}
           >
-            {live ? (
-              storeButton({ boxShadow: '0 10px 28px rgba(0,0,0,0.25)' })
-            ) : (
-              <p
-                style={{
-                  margin: 0,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  gap: 2,
-                  padding: '4px 0',
-                }}
-              >
-                <span style={{ fontSize: 15, fontWeight: 600, color: 'rgba(255,255,255,0.88)' }}>
-                  iPhone: opens on the App Store{' '}
-                </span>
-                <span style={{ display: 'block', fontSize: 22, fontWeight: 800, letterSpacing: '-0.3px' }}>
-                  Friday, January 1
-                </span>
-              </p>
-            )}
+            {storeButton({ boxShadow: '0 10px 28px rgba(0,0,0,0.25)' })}
             {playLive && playButton({ boxShadow: '0 10px 28px rgba(0,0,0,0.25)' })}
           </div>
+          {!live && (
+            <p style={{ margin: 0, fontSize: 18, fontWeight: 700, lineHeight: 1.35 }}>
+              iPhone: opens Friday, January 1
+            </p>
+          )}
           {!playLive && (
             <p style={{ margin: 0, fontSize: 15, fontWeight: 600, color: 'rgba(255,255,255,0.88)' }}>{ANDROID_SOON}</p>
           )}

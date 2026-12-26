@@ -1,8 +1,9 @@
 // Where every "Get Bird League" and install button on this site goes.
 //
-// Bird League is not on the App Store yet, so the App Store link answers 404
-// until release. This module is the one place that decides what an install
-// button does instead, from two environment variables set in Vercel:
+// Bird League opens on the App Store on January 1. Its page has been up for
+// pre-order since 2026-12-26, so the App Store link works already. This module is
+// the one place that decides what an install button does until then, from
+// environment variables set in Cloudflare:
 //
 //   NEXT_PUBLIC_APP_STORE_LIVE  "1" once the app is on the App Store. Then
 //                               every button goes to the App Store.
@@ -14,16 +15,15 @@
 // for an invite, with the league or duel code already in the body so the
 // person can be added by hand.
 //
-//   NEXT_PUBLIC_APP_STORE_PT    Optional. The App Store provider token (pt=)
-//                               from App Store Connect's campaign links. When
-//                               it is set and a home page visit came from a
-//                               ?ref= link, the App Store button carries that
-//                               ref as the campaign (ct=), so App Analytics
-//                               counts downloads by channel (SITE-LAUNCH-1).
+//   NEXT_PUBLIC_APP_STORE_PT    Optional. Replaces APP_STORE_PT below, the App
+//                               Store provider token (pt=). Every App Store
+//                               button carries it with a campaign (ct=): the
+//                               ?ref= the visit came from, or the page's own
+//                               name. App Analytics then counts downloads by
+//                               channel (SITE-LAUNCH-1).
 //
-// Before launch, the home and Support pages show LAUNCH_NOTICE in place of an
-// install button (SITE-LAUNCH-1, ruled 2026-12-18): the App Store page answers
-// 404 until Josef presses Release on Jan 1. Invite pages keep the invite email
+// Before launch, the home, Support and First Bird pages show a pre-order button
+// with LAUNCH_NOTICE under it (PREORDER-1). Invite pages keep the invite email
 // until the switch flips, because a person holding a three-day code cannot
 // wait for launch.
 //
@@ -43,20 +43,25 @@ export const PLAY_LABEL = 'Get it on Google Play';
 export const ANDROID_SOON = 'Android: coming soon to Google Play';
 export const INVITE_EMAIL = 'birdleaguehq@gmail.com';
 
-/** What the home and Support pages show before launch, where the button will be. */
+/** The button on the home, Support and First Bird pages before launch, and the line that goes with it. */
+export const PREORDER_LABEL = 'Pre-order on the App Store';
 export const LAUNCH_NOTICE = 'iPhone: opens on the App Store Friday, January 1';
+
+/** Josef's App Store provider token. It isn't a secret: it is in every campaign link Apple makes. */
+const APP_STORE_PT = '129007568';
 
 /** An App Store campaign name: what App Store Connect accepts, 30 characters at most. */
 const CAMPAIGN_RE = /^[a-z0-9][a-z0-9-]{0,29}$/;
 
 /**
- * The App Store link, as a campaign link when a provider token is set and the
- * visit came from a ?ref= link (birdleague.app/?ref=press). Anything else
- * gets the plain link, so a bad ref can never break the button.
+ * The App Store link as a campaign link, named after the ?ref= the visit came
+ * from (birdleague.app/?ref=press) or, without a good one, after the page. A
+ * bad ref or token can never break the button.
  */
-export function appStoreUrl(ref?: string | null): string {
-  const pt = (process.env.NEXT_PUBLIC_APP_STORE_PT ?? '').trim();
-  const ct = (ref ?? '').trim().toLowerCase();
+export function appStoreUrl(ref: string | null | undefined, page = 'website'): string {
+  const pt = (process.env.NEXT_PUBLIC_APP_STORE_PT || APP_STORE_PT).trim();
+  const named = (ref ?? '').trim().toLowerCase();
+  const ct = CAMPAIGN_RE.test(named) ? named : page;
   if (!/^[0-9]{3,20}$/.test(pt) || !CAMPAIGN_RE.test(ct)) return APP_STORE_URL;
   return `https://apps.apple.com/app/apple-store/id6778868680?pt=${pt}&ct=${ct}&mt=8`;
 }

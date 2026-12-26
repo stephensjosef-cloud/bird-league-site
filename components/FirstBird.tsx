@@ -29,7 +29,7 @@ import {
   type UndoAnswer,
 } from '@/lib/first-bird/rules';
 import { pointsFor, searchBirds } from '@/lib/first-bird/search';
-import { ANDROID_SOON, appStoreUrl, LAUNCH_NOTICE, PLAY_LABEL, PLAY_URL, readInstallEnv, type InstallEnv } from '@/lib/install';
+import { ANDROID_SOON, appStoreUrl, LAUNCH_NOTICE, PLAY_LABEL, PLAY_URL, PREORDER_LABEL, readInstallEnv, type InstallEnv } from '@/lib/install';
 import styles from './FirstBird.module.css';
 
 // birdleague.app/firstbird (FIRST-BIRD-WEB-1): anyone adds the first bird they
@@ -248,13 +248,10 @@ function PlaceBox({
 function Stores({ env }: { env: InstallEnv }) {
   return (
     <div className={styles.stores}>
-      {env.appStoreLive ? (
-        <a className={styles.primary} href={appStoreUrl('firstbird')}>
-          Download on the App Store
-        </a>
-      ) : (
-        <p>{LAUNCH_NOTICE}</p>
-      )}
+      <a className={styles.primary} href={appStoreUrl('firstbird')}>
+        {env.appStoreLive ? 'Download on the App Store' : PREORDER_LABEL}
+      </a>
+      {!env.appStoreLive && <p>{LAUNCH_NOTICE}</p>}
       {env.playLive ? (
         <a className={styles.primary} href={PLAY_URL}>
           {PLAY_LABEL}

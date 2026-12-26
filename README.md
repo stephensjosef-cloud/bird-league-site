@@ -145,7 +145,7 @@ and secrets, because Next.js reads those while it builds.
 | `NEXT_PUBLIC_APP_STORE_LIVE` | every install button | `1` once Bird League is on the App Store. Anything else, or unset, means not yet. |
 | `NEXT_PUBLIC_TESTFLIGHT_URL` | every install button | A public TestFlight link (`https://testflight.apple.com/join/...`). Optional. |
 | `NEXT_PUBLIC_PLAY_LIVE` | the Android buttons and lines | `1` once Bird League is in production on Google Play. Until then home and `/support` say "Android: coming soon to Google Play", and after the App Store switch the invite pages add "On Android? Bird League is coming soon to Google Play." Then a "Get it on Google Play" button or link (SITE-ANDROID-1). Needs a redeploy. |
-| `NEXT_PUBLIC_APP_STORE_PT` | the home page's App Store button | Optional. The provider token (`pt=`) from an App Store Connect campaign link. With it, a visit from `birdleague.app/?ref=<channel>` gets a campaign link, so App Analytics counts downloads by channel. |
+| `NEXT_PUBLIC_APP_STORE_PT` | the App Store buttons | Optional. Replaces the provider token (`pt=`) in `lib/install.ts`. The buttons on home, `/support` and `/firstbird` are campaign links: a visit from `birdleague.app/?ref=<channel>` carries that channel, any other the page's own name (`website`, `support`, `firstbird`), so App Analytics counts downloads by channel. |
 
 ### Where the install buttons go
 
@@ -162,8 +162,9 @@ Every "Get Bird League" and install button on the site (home, `/support`,
    duel code from the page, so the person can be added by hand.
 
 **Home and `/support` before launch (SITE-LAUNCH-1).** Until
-`NEXT_PUBLIC_APP_STORE_LIVE` is `1`, these two pages show "Opens on the App
-Store Friday, January 1" in place of a button, and no beta or invite wording.
+`NEXT_PUBLIC_APP_STORE_LIVE` is `1`, these two pages and `/firstbird` show "Pre-order
+on the App Store" with "opens Friday, January 1" by it, and no beta or invite wording
+(PREORDER-1: Apple has taken pre-orders since 2026-12-26).
 Once it is `1` they show "Download on the App Store", the menu on a computer gets
 a "Get the app" button on every page, and `app/layout.tsx` adds Safari's App Store
 banner (`apple-itunes-app`). The invite pages keep rule 3 until then, because a
@@ -187,7 +188,7 @@ reads the visitor's clock: it changes wording at kickoff (Jan 2 00:00 UTC) and
 stops showing when the season ends (Jan 30 00:00 UTC). It can be deleted after
 that.
 
-The App Store link is a 404 until release, which is why it is never the default.
+The App Store link takes pre-orders until release, which is why the pre-order button is the default.
 Both variables are `NEXT_PUBLIC_` because the home page is a client component.
 Next inlines them at build time, so **changing either needs a redeploy**.
 

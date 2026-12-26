@@ -80,14 +80,20 @@ export async function loadShirts(handles: string[]): Promise<Record<string, Vari
   return out;
 }
 
-type DeliveryGroups = { nodes: { deliveryOptions: { estimatedCost: { amount: string } }[] }[] };
+type Money = { amount: string };
+type DeliveryGroups = {
+  nodes: { deliveryOptions: { estimatedCost: Money }[]; discountAllocations: { discountedAmount: Money }[] }[];
+};
 
-/** What the shop charges to ship these shirts in the US, or null when it gives no price. */
+/**
+ * What checkout charges to ship these shirts in the US, or null when the shop gives no price.
+ * The options carry the full rate. The shop's own shipping discount comes beside them, so it is taken off here.
+ */
 export async function usShipping(lines: { id: string; quantity: number }[]): Promise<number | null> {
   // The rate is the same in every state, and the shop won't name it without one.
   const address = { countryCode: 'US', provinceCode: 'CA' };
   const data = await call<{ cartCreate: { cart: { deliveryGroups: DeliveryGroups } | null } }>(
-    'mutation Shipping($input: CartInput!) { cartCreate(input: $input) { cart { deliveryGroups(first: 5) { nodes { deliveryOptions { estimatedCost { amount } } } } } } }',
+    'mutation Shipping($input: CartInput!) { cartCreate(input: $input) { cart { deliveryGroups(first: 5) { nodes { deliveryOptions { estimatedCost { amount } } discountAllocations { discountedAmount { amount } } } } } } }',
     {
       input: {
         lines: lines.map((l) => ({ merchandiseId: l.id, quantity: l.quantity })),
@@ -97,7 +103,11 @@ export async function usShipping(lines: { id: string; quantity: number }[]): Pro
   );
   const groups = data.cartCreate.cart?.deliveryGroups.nodes ?? [];
   if (!groups.length || groups.some((g) => !g.deliveryOptions.length)) return null;
-  return groups.reduce((sum, g) => sum + Math.min(...g.deliveryOptions.map((o) => Number(o.estimatedCost.amount))), 0);
+  return groups.reduce((sum, g) => {
+    const rate = Math.min(...g.deliveryOptions.map((o) => Number(o.estimatedCost.amount)));
+    const off = g.discountAllocations.reduce((n, d) => n + Number(d.discountedAmount.amount), 0);
+    return sum + Math.max(0, rate - off);
+  }, 0);
 }
 
 /** Makes a cart and returns its checkout address, or null when the shop could not fill it exactly. */

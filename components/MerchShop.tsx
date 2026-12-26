@@ -195,7 +195,11 @@ export default function MerchShop() {
                 {leaving ? 'Opening checkout' : `Check out · ${money(total)}`}
               </button>
               <p className={styles.plus}>
-                {shipping === null ? 'Plus shipping and tax' : `Plus ${money(shipping)} US shipping, and tax`}
+                {shipping === null
+                  ? 'Plus shipping and tax'
+                  : shipping === 0
+                    ? 'Free US shipping, plus tax'
+                    : `Plus ${money(shipping)} US shipping, and tax`}
               </p>
               {full && <p className={styles.plus}>{MAX_SHIRTS} shirts is the most per order.</p>}
             </div>
